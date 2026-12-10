@@ -21,6 +21,8 @@ Stress levers recalculate the forecast, KPIs, gauges, alerts, and policy scoreca
 
 Open `index.html` in any browser — it is a single self-contained file with no build step and no backend. It also works as-is on GitHub Pages (Settings → Pages → deploy from `main`).
 
+On Streamlit Community Cloud, deploy this repo with main file path `streamlit_app.py`; it serves the same `index.html` full-page.
+
 ## Data note
 
 All figures are illustrative sample data for a fictional network carrier. Limits, obligation dates, and forecasts are driver-based demonstrations, not financial advice or a real airline's position.
