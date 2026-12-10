@@ -1,0 +1,1715 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:,">
+<title>Airline Treasury Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#04101f; --navy2:#071a30; --navy3:#0a2547; --ink:#12233a; --muted:#5b6b80;
+  --bg:#edf1f6; --card:#ffffff; --line:#dbe3ee; --blue:#0b63c4; --cyan:#35c4e8;
+  --amber:#e8a317; --amber-d:#b97d08; --green:#128a4c; --green-bg:#e2f4e9;
+  --red:#c0272d; --red-bg:#fbe7e7; --watch-bg:#fdf0d7; --watch:#9a6503;
+  --radius:14px; --shadow:0 1px 3px rgba(10,35,70,.08),0 8px 24px rgba(10,35,70,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input{font:inherit;min-height:36px}
+button{cursor:pointer}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+h1,h2,h3{margin:0}
+p{margin:0}
+a{color:var(--blue)}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:60;background:rgba(4,16,31,.97);color:#eaf2fb;
+  display:flex;align-items:center;gap:14px;padding:10px 22px;border-bottom:1px solid #16304f;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.22em;font-size:13px;white-space:nowrap}
+.brand-sub{border-left:1px solid #2a4a6e;padding-left:14px;letter-spacing:.3em;font-size:11px;color:#9db8d4}
+.topbar .spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid #8a6410;color:#f4c95c;border-radius:999px;
+  padding:5px 13px;font-size:10.5px;font-weight:700;letter-spacing:.14em;background:transparent;white-space:nowrap}
+.pill.live{border-color:#1d7a4d;color:#4ade80}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}
+.pill .count{background:var(--amber);color:#201503;border-radius:999px;padding:0 7px;font-weight:800}
+button.pill:hover{border-color:var(--amber)}
+
+/* ---------- action ticker ---------- */
+.ticker{background:#061527;color:#c7d8ec;display:flex;align-items:stretch;overflow:hidden;border-bottom:1px solid #16304f;font-size:12.5px}
+.ticker-label{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 16px;color:#f4c95c;font-weight:800;letter-spacing:.2em;font-size:10.5px;background:#061527;z-index:2}
+.ticker-label .dot{width:7px;height:7px;border-radius:50%;background:#f04438}
+.ticker-viewport{overflow:hidden;flex:1;display:flex;align-items:center}
+.ticker-track{display:flex;gap:64px;white-space:nowrap;padding-left:24px;animation:tick 55s linear infinite}
+.ticker:hover .ticker-track{animation-play-state:paused}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker .tag{display:inline-block;background:#5b1a1a;color:#ffb4ab;border:1px solid #8a2b2b;border-radius:4px;
+  padding:1px 7px;font-size:10px;font-weight:800;letter-spacing:.12em;margin-right:10px;vertical-align:1px}
+@media (prefers-reduced-motion:reduce){.ticker-track{animation:none}html{scroll-behavior:auto}}
+
+/* ---------- hero ---------- */
+.hero{background:
+  radial-gradient(1100px 520px at 88% -10%,rgba(11,99,196,.45),transparent 60%),
+  radial-gradient(800px 480px at 8% 115%,rgba(53,196,232,.16),transparent 60%),
+  linear-gradient(160deg,#051426 0%,#071d38 55%,#0a2a52 100%);
+  color:#eaf2fb;padding:44px 22px 40px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;left:-5%;right:-5%;bottom:64px;border-top:2px dashed rgba(232,163,23,.35);transform:rotate(-4deg);pointer-events:none}
+.hero-grid{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:minmax(300px,1.05fr) minmax(300px,.95fr) minmax(340px,1.15fr);gap:28px;align-items:center;position:relative;z-index:1}
+.kicker{color:#f4c95c;font-weight:800;letter-spacing:.34em;font-size:11px;display:flex;align-items:center;gap:14px}
+.kicker::before{content:"";width:38px;height:2px;background:var(--amber)}
+.hero h1{font-size:clamp(34px,3.6vw,52px);line-height:1.12;font-weight:600;letter-spacing:-.01em;margin:20px 0 18px}
+.hero h1 strong{font-weight:800}
+.hero .lede{color:#b9cde4;font-size:16px;line-height:1.6;max-width:52ch}
+.hero-cta{display:flex;gap:12px;margin:26px 0 22px;flex-wrap:wrap}
+.btn{border-radius:999px;padding:11px 22px;font-weight:700;font-size:14px;border:1px solid transparent;display:inline-flex;align-items:center;gap:9px}
+.btn-solid{background:#fff;color:#0a2547}
+.btn-solid:hover{background:#e6eef8}
+.btn-ghost{background:transparent;color:#eaf2fb;border-color:#47688c}
+.btn-ghost:hover{border-color:#8fb2d6}
+.btn .count{background:#0a2547;color:#fff;border-radius:999px;padding:0 8px;font-size:12px}
+.hero-stats{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;color:#8fb2d6;display:flex;gap:10px;flex-wrap:wrap}
+.hero-stats b{color:#dbe9f8;font-weight:600}
+
+/* primary flight display */
+.pfd{background:rgba(3,12,24,.82);border:1px solid #1d3d63;border-radius:18px;padding:16px 18px 14px;box-shadow:0 24px 50px rgba(0,0,0,.35)}
+.pfd-title{color:var(--cyan);font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.26em;display:flex;align-items:center;gap:9px}
+.pfd-title::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.pfd-readouts{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;margin:14px 0 12px}
+.readout{background:#0a1c33;border:1px solid #1d3d63;border-radius:8px;padding:7px 10px;text-align:center}
+.readout small{display:block;color:#7d9bbd;font-size:9px;letter-spacing:.22em;font-family:"IBM Plex Mono",monospace}
+.readout b{font-family:"IBM Plex Mono",monospace;font-size:13px;color:#7ee2a8;font-weight:600}
+.readout.warn b{color:#ff8a80}
+.pfd-body{display:grid;grid-template-columns:64px 1fr 64px;gap:10px;align-items:stretch}
+.tape{position:relative;background:#081a30;border:1px solid #1d3d63;border-radius:8px;overflow:hidden;min-height:196px}
+.tape small{position:absolute;top:6px;left:0;right:0;text-align:center;color:#7d9bbd;font-size:8.5px;letter-spacing:.18em;font-family:"IBM Plex Mono",monospace;z-index:2}
+.tape .ticks{position:absolute;inset:26px 0 8px;display:flex;flex-direction:column;justify-content:space-between;padding:0 8px;
+  font-family:"IBM Plex Mono",monospace;font-size:10px;color:#a9c2dc;text-align:right}
+.tape .danger{position:absolute;left:0;right:0;bottom:0;height:26%;background:repeating-linear-gradient(45deg,rgba(192,39,45,.35) 0 6px,rgba(192,39,45,.08) 6px 12px);border-top:1px solid rgba(255,110,100,.6)}
+.tape .bug{position:absolute;left:4px;right:4px;top:52%;transform:translateY(-50%);background:#04101f;border:1.5px solid #34d399;color:#7ee2a8;
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;text-align:center;padding:3px 0;border-radius:4px;z-index:3}
+.tape.right .bug{border-color:var(--amber);color:#f4c95c}
+.attitude{position:relative;border-radius:14px;overflow:hidden;min-height:196px;border:1px solid #1d3d63;
+  background:linear-gradient(180deg,#2f7fd0 0 54%,#8a5a2b 54% 100%)}
+.attitude .pitch{position:absolute;left:18%;right:18%;top:30%;border-top:2px solid rgba(255,255,255,.75)}
+.attitude .pitch::after{content:"20";position:absolute;right:-26px;top:-8px;color:#fff;font-size:10px;font-family:"IBM Plex Mono",monospace}
+.attitude .pitch.low{top:76%;left:26%;right:26%}
+.attitude .pitch.low::after{content:"20"}
+.attitude .horizon{position:absolute;left:0;right:0;top:54%;border-top:2px solid #fff}
+.attitude .wings{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:34px}
+.attitude .wings i{display:block;width:52px;height:7px;background:#f4c95c;border:1.5px solid #201503;border-radius:2px;position:relative}
+.attitude .wings i::after{content:"";position:absolute;top:7px;width:7px;height:12px;background:#f4c95c;border:1.5px solid #201503}
+.attitude .wings i:first-child::after{right:0}
+.attitude .wings i:last-child::after{left:0}
+.attitude .marker{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:12px solid #f4c95c}
+.pfd-foot{text-align:center;margin-top:12px}
+.pfd-foot small{display:block;color:#7d9bbd;font-size:9px;letter-spacing:.24em;font-family:"IBM Plex Mono",monospace}
+.pfd-foot b{color:#7ee2a8;font-family:"IBM Plex Mono",monospace;font-size:14px}
+.pfd-foot .fuel{margin-top:8px;color:var(--cyan);font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.2em}
+.pfd-foot .fuel b{color:#fff;font-size:12px}
+
+/* flight deck gauges */
+.deck{background:rgba(6,24,46,.72);border:1px solid #1d3d63;border-radius:18px;padding:16px 18px 14px;box-shadow:0 24px 50px rgba(0,0,0,.3)}
+.deck-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.deck-head .t{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.26em;color:#dbe9f8;display:flex;gap:9px;align-items:center}
+.deck-head .t::before{content:"";width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}
+.deck-head .when{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:11px;color:#8fb2d6;letter-spacing:.14em}
+.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.gauge{background:rgba(10,32,58,.75);border:1px solid #1d3d63;border-radius:14px;padding:10px 6px 12px;text-align:center}
+.gauge svg{width:104px;height:104px;max-width:100%}
+.gauge .val{font-size:21px;font-weight:800;margin-top:-34px;position:relative}
+.gauge .lab{font-size:9.5px;font-weight:800;letter-spacing:.16em;color:#c7d8ec;margin-top:5px}
+.gauge .sub{font-size:10.5px;color:#7d9bbd;margin-top:2px;font-family:"IBM Plex Mono",monospace}
+.deck-note{color:#8fb2d6;font-size:11.5px;line-height:1.55;margin-top:14px;border-top:1px solid #1d3d63;padding-top:11px}
+
+/* ---------- dashboard layout ---------- */
+.shell{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:252px minmax(0,1fr);gap:20px;padding:20px 22px 56px;align-items:start}
+.rail{position:sticky;top:64px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 14px;max-height:calc(100vh - 84px);overflow:auto}
+.rail h3{font-size:10.5px;letter-spacing:.26em;color:var(--muted);display:flex;gap:8px;align-items:center;margin:18px 4px 10px}
+.rail h3:first-child{margin-top:2px}
+.rail h3::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--amber)}
+.nav{display:flex;flex-direction:column;gap:2px;position:relative}
+.nav::before{content:"";position:absolute;left:17px;top:22px;bottom:22px;border-left:2px dotted #c3d2e4}
+.nav button{display:flex;align-items:center;gap:12px;text-align:left;background:none;border:0;border-radius:10px;padding:8px 10px;font-size:13.5px;color:var(--ink);position:relative;z-index:1}
+.nav button .n{flex:0 0 26px;width:26px;height:26px;border-radius:50%;border:1.5px solid #b9c9dc;background:#fff;display:grid;place-items:center;font-size:11.5px;font-weight:700;color:var(--muted)}
+.nav button:hover{background:#f0f5fb}
+.nav button.active{background:linear-gradient(90deg,#0a3a6e,#0b63c4);color:#fff;font-weight:600;box-shadow:0 6px 16px rgba(11,99,196,.3)}
+.nav button.active .n{background:var(--amber);border-color:var(--amber);color:#201503}
+.rail label{display:block;font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--muted);margin:14px 4px 6px}
+.rail select,.rail input[type=file]{width:100%}
+select,input[type=number],input[type=text]{border:1px solid #c3d2e4;border-radius:8px;padding:7px 9px;background:#fff;color:var(--ink);font-size:13.5px}
+input[type=range]{width:100%;accent-color:var(--blue);min-height:32px;margin:0}
+.slider-row{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-family:"IBM Plex Mono",monospace;margin-top:-2px}
+.slider-row b{color:var(--blue);font-weight:600}
+.rail .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn-small{border:1px solid #c3d2e4;background:#fff;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;color:var(--ink)}
+.btn-small:hover{border-color:var(--blue);color:var(--blue)}
+.btn-small.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+
+.content{min-width:0}
+.context-bar{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:2px 2px 14px;align-items:center}
+.context-bar b{color:var(--ink)}
+.sample-tag{background:var(--watch-bg);color:var(--watch);border-radius:999px;padding:3px 11px;font-weight:700;font-size:11.5px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:26px}
+.kpi{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--green);border-radius:12px;padding:15px 16px 13px;box-shadow:var(--shadow)}
+.kpi.amber{border-top-color:var(--amber)} .kpi.red{border-top-color:var(--red)}
+.kpi small{display:block;font-size:10px;font-weight:800;letter-spacing:.13em;color:var(--muted)}
+.kpi .v{font-size:27px;font-weight:800;letter-spacing:-.01em;margin:7px 0 4px}
+.kpi .s{font-size:11.5px;color:var(--muted);line-height:1.45}
+.kpi .s .down{color:var(--amber-d);font-weight:700}.kpi .s .bad{color:var(--red);font-weight:700}
+
+.panel{display:none}
+.panel.active{display:block}
+.panel-head{margin-bottom:16px}
+.panel-head h2{font-size:23px;font-weight:800;letter-spacing:-.01em}
+.panel-head p{color:var(--muted);font-size:14px;line-height:1.6;margin-top:6px;max-width:95ch}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.grid2.wide-left{grid-template-columns:1.15fr .85fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:16px;min-width:0}
+.grid2 .card{margin-bottom:0}
+.card h3{font-size:15px;font-weight:800;display:flex;gap:9px;align-items:center}
+.card h3::before{content:"";width:4px;height:17px;border-radius:2px;background:linear-gradient(180deg,var(--amber),var(--blue));flex:0 0 auto}
+.card .sub{color:var(--muted);font-size:12.5px;line-height:1.55;margin:6px 0 14px}
+.problem{background:linear-gradient(135deg,#07203f,#0a3568);color:#dbe9f8;border:0}
+.problem h3{color:#fff}.problem h3::before{display:none}
+.problem p{font-size:14px;line-height:1.65;margin:10px 0}
+.problem ul{margin:8px 0 2px;padding-left:18px;line-height:1.75;font-size:14px}
+.problem b{color:#fff}
+.problem li::marker{color:var(--amber)}
+
+.alert{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid #edf1f6;font-size:13.5px;line-height:1.6;align-items:flex-start}
+.alert:last-child{border-bottom:0}
+.chip{flex:0 0 auto;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:800;margin-top:1px}
+.chip.action{background:var(--red-bg);color:var(--red)}
+.chip.watch{background:var(--watch-bg);color:var(--watch)}
+.chip.info{background:#e0f2f1;color:#0c6b5c}
+.chip.ok{background:var(--green-bg);color:var(--green)}
+.chip.breach{background:var(--red-bg);color:var(--red)}
+
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:8px}
+.legend i{display:inline-block;width:16px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend .dash{display:inline-block;width:18px;border-top:2.5px dashed #8aa3bd;margin-right:6px;vertical-align:middle}
+.legend .dashred{border-top-color:var(--red)}
+.chart{width:100%;height:auto;display:block}
+.chart-stats{display:flex;gap:34px;flex-wrap:wrap;margin-top:12px}
+.chart-stats small{display:block;font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--muted)}
+.chart-stats b{font-size:17px}
+.chart-stats .good{color:var(--green)} .chart-stats .bad{color:var(--red)}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;letter-spacing:.06em;color:var(--muted);background:#f4f7fb;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid #edf1f6;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td input[type=number]{width:92px;padding:5px 7px;font-size:13px;text-align:right}
+td select{padding:5px 7px;font-size:13px}
+tr.below td{background:#fdf1f1}
+tr.current td{font-weight:700;background:#fdf6e3}
+.status-free{color:var(--green);font-weight:700}.status-delayed{color:var(--watch);font-weight:700}.status-blocked{color:var(--red);font-weight:700}
+
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar-row{display:grid;grid-template-columns:170px 1fr 110px;gap:12px;align-items:center;font-size:12.5px}
+.bar-row .bl{color:var(--ink);font-weight:600;line-height:1.35}
+.bar-row .bl small{display:block;color:var(--muted);font-weight:400}
+.bar-track{background:#edf1f6;border-radius:6px;height:20px;position:relative;overflow:hidden}
+.bar-fill{height:100%;border-radius:6px;background:var(--blue);min-width:2px}
+.bar-fill.amber{background:var(--amber)} .bar-fill.red{background:var(--red)} .bar-fill.green{background:var(--green)} .bar-fill.grey{background:#8aa3bd}
+.bar-row .bv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.stack{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:6px 0 10px}
+.stack div{display:grid;place-items:center;color:#fff;font-size:11.5px;font-weight:700;min-width:0;overflow:hidden;white-space:nowrap}
+
+.preset-row{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:6px}
+.preset{border:1.5px solid #c3d2e4;background:#fff;border-radius:999px;padding:8px 16px;font-weight:600;font-size:13px}
+.preset:hover{border-color:var(--blue)}
+.preset.active{background:#0a3a6e;border-color:#0a3a6e;color:#fff}
+.mini-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.mini-kpis .mk{background:#f4f7fb;border-radius:12px;padding:14px 16px}
+.mini-kpis small{display:block;font-size:10px;font-weight:800;letter-spacing:.13em;color:var(--muted)}
+.mini-kpis b{font-size:23px;display:block;margin-top:5px}
+.mini-kpis span{font-size:12px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:12px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.step{background:#f4f7fb;border-radius:12px;padding:16px}
+.step .n{width:28px;height:28px;border-radius:50%;background:var(--amber);color:#201503;font-weight:800;display:grid;place-items:center;margin-bottom:10px}
+.step b{display:block;margin-bottom:6px;font-size:14px}
+.step p{font-size:12.5px;color:var(--muted);line-height:1.6}
+ol.method{margin:0;padding-left:20px;line-height:1.75;font-size:13.5px}
+ol.method li{margin-bottom:8px}
+ul.plain{margin:0;padding-left:18px;line-height:1.75;font-size:13.5px}
+.policy-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 20px}
+.policy-grid label{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--muted);margin-bottom:6px}
+.policy-grid input{width:100%}
+.toggle-live{border:1.5px solid #c3d2e4;background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:12px;min-width:86px}
+.toggle-live.live{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+footer{max-width:1440px;margin:0 auto;padding:0 22px 44px;color:var(--muted);font-size:12.5px;line-height:1.7}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);
+  background:#0a2547;color:#fff;border-radius:999px;padding:12px 22px;font-size:13.5px;font-weight:600;box-shadow:0 16px 40px rgba(0,0,0,.3);
+  transition:transform .3s ease;z-index:80;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+
+@media (max-width:1180px){
+  .hero-grid{grid-template-columns:1fr 1fr}
+  .hero-copy{grid-column:1/-1}
+  .kpis{grid-template-columns:repeat(3,1fr)}
+  .steps{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr;padding:16px 14px 44px}
+  .rail{position:static;max-height:none}
+  .nav{display:grid;grid-template-columns:1fr 1fr}
+  .nav::before{display:none}
+  .grid2,.grid2.wide-left{grid-template-columns:1fr}
+  .grid2 .card{margin-bottom:16px}
+  .mini-kpis{grid-template-columns:repeat(2,1fr)}
+  .policy-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  .topbar{padding:10px 14px}.brand{font-size:11px;letter-spacing:.14em}.brand-sub{display:none}
+  .hero{padding:30px 16px 34px}
+  .hero-grid{grid-template-columns:1fr}
+  .gauges{grid-template-columns:repeat(2,1fr)}
+  .kpis{grid-template-columns:repeat(2,1fr);gap:10px}
+  .kpi .v{font-size:22px}
+  .nav{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .bar-row{grid-template-columns:104px 1fr 78px;gap:8px;font-size:11.5px}
+  .card{padding:16px 14px}
+  table.responsive thead{display:none}
+  table.responsive tr{display:block;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:6px 10px}
+  table.responsive td{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid #f0f4f9;padding:7px 2px;text-align:right}
+  table.responsive td:last-child{border-bottom:0}
+  table.responsive td::before{content:attr(data-label);font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--muted);text-align:left}
+  table.responsive td input[type=number]{width:110px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">AIRLINE TREASURY COMMAND CENTER</div>
+  <div class="brand-sub">TREASURY</div>
+  <div class="spacer"></div>
+  <span class="pill live"><span class="dot"></span>LIVE MODEL</span>
+  <span class="pill">DATA AS OF 04 DEC 2026</span>
+  <span class="pill">ILLUSTRATIVE DATA</span>
+  <button class="pill" id="actionsPill" type="button">ACTIONS <span class="count" id="actionsCount">2</span></button>
+</header>
+
+<div class="ticker" aria-label="Action feed">
+  <div class="ticker-label"><span class="dot"></span>ACTION FEED</div>
+  <div class="ticker-viewport"><div class="ticker-track" id="tickerTrack"></div></div>
+</div>
+
+<section class="hero">
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <div class="kicker">TREASURY · LIQUIDITY &amp; RISK</div>
+      <h1>See the cash low point, stress it before markets do, <strong>and act inside policy</strong></h1>
+      <p class="lede">A 13-week cash forecast with one-click stress tests, trapped-cash tracking, hedge and VaR checks,
+        payment-cost savings and a compliance tracker, measured against your own policy, for treasury and the CFO office.</p>
+      <div class="hero-cta">
+        <button class="btn btn-solid" id="workActions" type="button">Work the actions <span class="count" id="heroActionsCount">2</span></button>
+        <button class="btn btn-ghost" id="exploreBtn" type="button">Explore the analysis ↓</button>
+      </div>
+      <div class="hero-stats"><span><b>13-WEEK</b> HORIZON</span><span>·</span><span><b>6</b> STRESS PRESETS</span><span>·</span><span><b>9</b> CURRENCIES</span><span>·</span><span><b>10</b> OBLIGATIONS</span></div>
+    </div>
+
+    <div class="pfd" aria-label="Liquidity primary flight display">
+      <div class="pfd-title">LIQUIDITY PRIMARY FLIGHT DISPLAY</div>
+      <div class="pfd-readouts">
+        <div class="readout"><small>SCENARIO</small><b id="pfdScenario">Base case</b></div>
+        <div class="readout"><small>WORST WEEK</small><b id="pfdWorst">W08 · $1,714m</b></div>
+        <div class="readout warn"><small>TRAPPED</small><b id="pfdTrapped">$225m · 12.6%</b></div>
+      </div>
+      <div class="pfd-body">
+        <div class="tape"><small>LOW CASH $M</small>
+          <div class="ticks"><span>2,100</span><span>2,000</span><span>1,900</span><span>1,800</span><span>1,600</span><span>1,500</span><span>1,400</span><span>1,300</span></div>
+          <div class="danger"></div><div class="bug" id="pfdLow">$1,714m</div>
+        </div>
+        <div class="attitude"><div class="marker"></div><div class="pitch"></div><div class="horizon"></div>
+          <div class="wings"><i></i><i></i></div><div class="pitch low"></div></div>
+        <div class="tape right"><small>DAYS CASH</small>
+          <div class="ticks"><span>70</span><span>65</span><span>60</span><span>50</span><span>45</span><span>40</span></div>
+          <div class="danger"></div><div class="bug" id="pfdDays">56 d</div>
+        </div>
+      </div>
+      <div class="pfd-foot">
+        <small>HEADROOM VS MINIMUM CASH</small><b id="pfdHeadroom">+$214m</b>
+        <div class="fuel">FUEL HEDGE · BAND 40%–70% &nbsp;<b id="pfdFuel">45%</b></div>
+      </div>
+    </div>
+
+    <div class="deck" aria-label="Treasury flight deck">
+      <div class="deck-head">
+        <span class="t">TREASURY FLIGHT DECK</span>
+        <span class="pill">ILLUSTRATIVE</span>
+        <span class="when">04 DEC 2026</span>
+      </div>
+      <div class="gauges" id="gauges"></div>
+      <p class="deck-note">Headroom = lowest weekly closing cash in the 13-week forecast minus the policy minimum.
+        Days cash on hand = week-13 cash ÷ average daily cash out.</p>
+    </div>
+  </div>
+</section>
+
+<div class="shell">
+  <aside class="rail">
+    <h3>FLIGHT PLAN</h3>
+    <nav class="nav" id="tabNav">
+      <button type="button" data-tab="overview" class="active"><span class="n">1</span>Overview</button>
+      <button type="button" data-tab="liquidity"><span class="n">2</span>13-week liquidity</button>
+      <button type="button" data-tab="trapped"><span class="n">3</span>Trapped funds</button>
+      <button type="button" data-tab="hedging"><span class="n">4</span>Hedging &amp; risk</button>
+      <button type="button" data-tab="payments"><span class="n">5</span>Payments &amp; settlement</button>
+      <button type="button" data-tab="compliance"><span class="n">6</span>Compliance &amp; MAR</button>
+      <button type="button" data-tab="policy"><span class="n">7</span>Policy &amp; limits</button>
+      <button type="button" data-tab="data"><span class="n">8</span>Data &amp; method</button>
+    </nav>
+
+    <h3>FILTERS &amp; LEVERS</h3>
+    <label for="scenarioSelect">STRESS SCENARIO</label>
+    <select id="scenarioSelect">
+      <option value="base">Base case</option>
+      <option value="airspace">Airspace closure</option>
+      <option value="fuel">Fuel spike +35%</option>
+      <option value="emfx">EM currency devaluation</option>
+      <option value="holdback">Card acquirer holdback</option>
+      <option value="demand">Severe demand shock</option>
+      <option value="custom">Custom levers</option>
+    </select>
+
+    <label for="sReceipts">DROP IN SALES RECEIPTS</label>
+    <input type="range" id="sReceipts" min="0" max="60" step="1" value="0">
+    <div class="slider-row"><span>0%</span><b id="vReceipts">0%</b><span>60%</span></div>
+
+    <label for="sFuel">FUEL PRICE CHANGE</label>
+    <input type="range" id="sFuel" min="-30" max="80" step="1" value="0">
+    <div class="slider-row"><span>−30%</span><b id="vFuel">0%</b><span>+80%</span></div>
+
+    <label for="sHoldback">CARD ACQUIRER HOLDBACK</label>
+    <input type="range" id="sHoldback" min="0" max="100" step="1" value="0">
+    <div class="slider-row"><span>0%</span><b id="vHoldback">0%</b><span>100%</span></div>
+
+    <label for="sDeval">LOCAL-CURRENCY DEVALUATION</label>
+    <input type="range" id="sDeval" min="0" max="60" step="1" value="0">
+    <div class="slider-row"><span>0%</span><b id="vDeval">0%</b><span>60%</span></div>
+
+    <label for="sMinCash">MINIMUM CASH (POLICY)</label>
+    <input type="range" id="sMinCash" min="1000" max="2000" step="10" value="1500">
+    <div class="slider-row"><span>$1,000m</span><b id="vMinCash">$1,500m</b><span>$2,000m</span></div>
+
+    <h3>DATA &amp; ACTIONS</h3>
+    <label for="datasetSelect">DATASET</label>
+    <select id="datasetSelect">
+      <option value="balances">Cash balances by country</option>
+      <option value="fx">FX exposures &amp; hedges</option>
+      <option value="payments">Payment mix</option>
+      <option value="obligations">Compliance obligations</option>
+    </select>
+    <div class="btnrow">
+      <button class="btn-small" id="csvTemplate" type="button">CSV template</button>
+      <button class="btn-small" id="csvImportBtn" type="button">Import CSV</button>
+      <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
+    </div>
+    <div class="btnrow">
+      <button class="btn-small primary" id="saveScenario" type="button">Save scenario</button>
+      <button class="btn-small" id="resetSample" type="button">Reset sample</button>
+    </div>
+    <p class="note">Everything runs in your browser; nothing is uploaded.</p>
+  </aside>
+
+  <main class="content" id="dashboard">
+    <div class="context-bar">
+      <span>Scenario: <b id="ctxScenario">Base case</b></span>
+      <span>Shock window: <b id="ctxShock">none</b></span>
+      <span>Minimum cash: <b id="ctxMin">$1,500m</b></span>
+      <span>Lowest cash: <b id="ctxLow">$1,714m (wk 8)</b></span>
+      <span>As of: <b>04 Dec 2026</b></span>
+      <span class="sample-tag">Illustrative sample data</span>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi" id="kpiLow"><small>LIQUIDITY LOW POINT</small><div class="v" id="kLow">$1,714m</div><div class="s" id="kLowSub">Week 8 · headroom $214m · Base case</div></div>
+      <div class="kpi amber" id="kpiDays"><small>DAYS CASH ON HAND</small><div class="v" id="kDays">56 days</div><div class="s" id="kDaysSub">Week 13 · target 60 days</div></div>
+      <div class="kpi red" id="kpiTrapped"><small>TRAPPED CASH</small><div class="v" id="kTrapped">12.6%</div><div class="s" id="kTrappedSub">$225m not usable · limit 10%</div></div>
+      <div class="kpi amber" id="kpiVar"><small>FX VALUE-AT-RISK (95%)</small><div class="v" id="kVar">$155m</div><div class="s" id="kVarSub">4 of 6 currencies below 50% hedge</div></div>
+      <div class="kpi" id="kpiPay"><small>PAYMENT COST</small><div class="v" id="kPay">0.97%</div><div class="s" id="kPaySub">Target mix 0.89% · saves $12.0m a year</div></div>
+      <div class="kpi red" id="kpiComp"><small>COMPLIANCE</small><div class="v" id="kComp">1 overdue</div><div class="s" id="kCompSub">5 due within 30 days · 2 at risk</div></div>
+    </div>
+
+    <!-- 1 OVERVIEW -->
+    <section class="panel active" id="panel-overview">
+      <div class="panel-head"><h2>Overview &amp; executive summary</h2>
+        <p>Where cash gets tight over the next 13 weeks, how much of it you cannot use, how exposed you are to fuel,
+           currency and rate moves, what payments cost and which obligations are slipping.</p></div>
+      <div class="card problem">
+        <h3>The problem this tool solves</h3>
+        <p>Airline treasury has to keep enough cash on hand to survive shocks while fuel prices and exchange rates swing,
+           settlements arrive late or get blocked, payment costs keep rising and every country adds its own compliance rules.
+           These usually sit in separate spreadsheets, so a cash gap is often found too late. This tool pulls them into one
+           view, measured against your own treasury policy:</p>
+        <ul>
+          <li><b>Liquidity:</b> a 13-week rolling cash forecast with one-click stress scenarios (airspace closure, fuel spike, currency devaluation, card acquirer holdback, severe demand shock).</li>
+          <li><b>Cash you can&rsquo;t use:</b> balances by currency and country, showing cash that is delayed or blocked from being sent home (repatriated).</li>
+          <li><b>Volatility:</b> fuel hedging, currency value-at-risk and floating-rate debt, checked against the hedging policy.</li>
+          <li><b>Payments &amp; settlement:</b> blended acceptance cost, BSP/CASS and acquirer settlement speed, and the saving from a cheaper payment mix.</li>
+          <li><b>Compliance &amp; transformation:</b> e-invoicing, tax and regulatory deadlines, plus readiness for the move from tickets to orders (Modern Airline Retailing).</li>
+        </ul>
+      </div>
+      <div class="grid2">
+        <div class="card" id="alertsCard">
+          <h3>Alerts &amp; next steps</h3>
+          <p class="sub">Generated from your policy limits: Action first, then Watch and Info, each with the number behind it and what to do next.</p>
+          <div id="alertsList"></div>
+        </div>
+        <div class="card">
+          <h3>Projected closing cash vs minimum liquidity</h3>
+          <p class="sub">Scenario: <span id="ovScenarioName">Base case</span> — change it in the left rail or on the 13-week liquidity tab. Dashed lines: base case and policy minimum.</p>
+          <div class="legend"><span><i style="background:var(--amber)"></i>Scenario: <span id="ovLegendName">Base case</span></span><span><span class="dash"></span>Base case</span></div>
+          <div id="overviewChart"></div>
+          <div class="chart-stats" id="overviewStats"></div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Executive summary vs policy</h3>
+          <p class="sub">Every headline indicator against its limit, flagged Within policy, Watch or Breach.</p>
+          <table class="responsive"><thead><tr><th>Indicator</th><th>Value</th><th>Policy</th><th>Status</th></tr></thead>
+          <tbody id="policySummaryBody"></tbody></table>
+        </div>
+        <div class="card">
+          <h3>Lowest cash under each stress scenario</h3>
+          <p class="sub">Lowest weekly closing cash over 13 weeks for every preset; bars under the dashed line breach the policy minimum.</p>
+          <div class="legend"><span><i style="background:var(--amber)"></i>Lowest cash</span><span><i style="background:var(--red)"></i>Below minimum</span><span><span class="dash dashred"></span>Policy minimum <span id="stressMinLabel">$1,500m</span></span></div>
+          <div id="stressBars"></div>
+          <p class="note">Base = base case · EM FX = emerging-market currency devaluation · Holdback = card acquirer holdback · Demand = severe demand shock.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 LIQUIDITY -->
+    <section class="panel" id="panel-liquidity">
+      <div class="panel-head"><h2>13-week rolling liquidity forecast</h2>
+        <p>Weekly receipts and payments are projected from run-rate lines, then one-off items (debt service, aircraft
+           pre-delivery payments, tax) are added. Pick a stress scenario to see how low cash gets, when it bottoms out
+           and how many weeks it sits below the policy minimum.</p></div>
+      <div class="card">
+        <h3>Stress scenario</h3>
+        <p class="sub">One click loads a preset into the levers in the left rail; moving any lever switches to Custom.
+           The shock builds through the first eight weeks, when the forecast bottoms out.</p>
+        <div class="preset-row" id="presetRow"></div>
+      </div>
+      <div class="card">
+        <h3>Scenario result</h3>
+        <p class="sub">Headroom = lowest closing cash minus the policy minimum. Days cash on hand = week-13 cash ÷ average daily cash out (operating + one-off payments).</p>
+        <div class="mini-kpis" id="liqResult"></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Closing cash by week</h3>
+          <p class="sub">Scenario closing cash against the base case (dotted) and the policy minimum.</p>
+          <div id="liqChart"></div>
+          <div class="chart-stats" id="liqStats"></div>
+        </div>
+        <div class="card">
+          <h3>Weekly net cash flow (scenario)</h3>
+          <p class="sub">Receipts minus payments plus one-off events in each week. Bars below zero burn cash.</p>
+          <div id="netChart"></div>
+          <p class="note" id="netNote"></p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Stress test comparison</h3>
+        <p class="sub">All presets side by side on the same forecast. The current scenario is in bold.</p>
+        <table class="responsive"><thead><tr><th>Scenario</th><th class="num">Lowest cash</th><th class="num">Low week</th><th class="num">Headroom</th><th class="num">Weeks below min</th><th class="num">Week-13 cash</th><th class="num">Days cash</th></tr></thead>
+        <tbody id="stressTableBody"></tbody></table>
+      </div>
+      <div class="card">
+        <h3>Forecast detail (scenario applied, USD m)</h3>
+        <p class="sub">Payments are shown as negatives. Highlighted closing cash is below the policy minimum.</p>
+        <table class="responsive"><thead><tr><th>Week</th><th class="num">Receipts</th><th class="num">Payments</th><th class="num">One-off events</th><th class="num">Net flow</th><th class="num">Closing cash</th></tr></thead>
+        <tbody id="forecastBody"></tbody></table>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Weekly receipts — run-rate drivers</h3>
+          <p class="sub">Week-1 amount in USD m. &ldquo;Shock&rdquo; lines take the receipts and devaluation shock; &ldquo;Card&rdquo; lines take the acquirer holdback.</p>
+          <table class="responsive"><thead><tr><th>Receipt line</th><th class="num">USD m / wk</th><th>Shock</th><th>Card</th></tr></thead>
+          <tbody id="receiptDrivers"></tbody></table>
+        </div>
+        <div class="card">
+          <h3>Weekly payments — run-rate drivers</h3>
+          <p class="sub">The fuel line is marked so the fuel price lever applies to it.</p>
+          <table class="responsive"><thead><tr><th>Payment line</th><th class="num">USD m / wk</th><th>Fuel</th></tr></thead>
+          <tbody id="paymentDrivers"></tbody></table>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>One-off and lumpy cash events</h3>
+          <p class="sub">Positive = money in (e.g. sale-and-leaseback proceeds, a credit-line drawing); negative = money out.</p>
+          <table class="responsive"><thead><tr><th>Week</th><th>Event</th><th class="num">USD m</th></tr></thead>
+          <tbody id="oneOffBody"></tbody></table>
+        </div>
+        <div class="card">
+          <h3>Cash bridge: week 0 to week 13</h3>
+          <p class="sub">Opening cash plus 13 weeks of receipts, minus operating payments, plus or minus one-off events (scenario applied).</p>
+          <div class="bars" id="bridgeBars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 TRAPPED -->
+    <section class="panel" id="panel-trapped">
+      <div class="panel-head"><h2>Cash position by country &amp; trapped funds</h2>
+        <p>Ticket sales are collected in dozens of local currencies. Some of that cash cannot be sent home because of
+           central-bank controls, a shortage of hard currency or delayed approvals. Track every balance, convert it to
+           USD and see how much of the reported cash treasury can actually use.</p></div>
+      <div class="card">
+        <h3>Usable vs trapped cash</h3>
+        <p class="sub">Trapped = Delayed + Blocked balances, as a share of total cash in USD.</p>
+        <div class="mini-kpis" id="trappedSummary"></div>
+        <div class="stack" id="trappedStack" style="margin-top:18px"></div>
+        <div class="legend"><span><i style="background:var(--green)"></i>Free to use</span><span><i style="background:var(--amber)"></i>Delayed</span><span><i style="background:var(--red)"></i>Blocked</span></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Cash by country and status (USD)</h3>
+          <p class="sub">Free to use, repatriation delayed or blocked. The note shows days pending.</p>
+          <div class="bars" id="countryBars"></div>
+        </div>
+        <div class="card">
+          <h3>Devaluation exposure</h3>
+          <p class="sub">Move the slider to test a fall in the restricted currencies. This is the same lever as in the left rail, so the liquidity forecast moves with it.</p>
+          <label for="devalSlider2" style="font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--muted)">DEVALUATION OF RESTRICTED CURRENCIES</label>
+          <input type="range" id="devalSlider2" min="0" max="60" step="1" value="0">
+          <div class="slider-row"><span>0%</span><b id="devalVal2">0%</b><span>60%</span></div>
+          <div class="mini-kpis" style="grid-template-columns:1fr 1fr;margin-top:16px" id="devalSummary"></div>
+          <p class="note">Paying local costs from local balances is the fastest hedge: every dollar spent in-country is a dollar that no longer needs repatriating.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Balances by currency (editable)</h3>
+        <p class="sub">Balance in local currency units (USD m equivalent scale); FX rate = local units per 1 USD.
+           Status: Free (usable now), Delayed (repatriation pending) or Blocked (restricted). Edit any cell and every tab recalculates.</p>
+        <table class="responsive"><thead><tr><th>Country</th><th>Currency</th><th class="num">Local balance</th><th class="num">FX rate</th><th class="num">USD m</th><th>Status</th><th class="num">Days pending</th></tr></thead>
+        <tbody id="balancesBody"></tbody></table>
+      </div>
+    </section>
+
+    <!-- 4 HEDGING -->
+    <section class="panel" id="panel-hedging">
+      <div class="panel-head"><h2>Fuel, currency &amp; interest-rate risk</h2>
+        <p>Fuel, currencies and interest rates are an airline&rsquo;s three largest market risks. Check hedge ratios
+           against policy and see what a price or rate move costs before and after hedging.</p></div>
+      <div class="card">
+        <h3>Hedging against policy</h3>
+        <p class="sub">Policy bands and minimums are set on the Policy &amp; limits tab.</p>
+        <div class="mini-kpis" id="hedgeChecks"></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Jet fuel: hedged vs unhedged annual cost</h3>
+          <p class="sub">Annual fuel bill across a range of jet prices. The gap between the lines is what the hedge protects; the dashed line is the budget.</p>
+          <div class="legend"><span><i style="background:var(--red)"></i>Unhedged</span><span><i style="background:var(--green)"></i>Hedged</span><span><span class="dash"></span>Budget $88/bbl</span></div>
+          <div id="fuelChart"></div>
+          <label for="fuelHedgeSlider" style="font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--muted)">FUEL HEDGE RATIO</label>
+          <input type="range" id="fuelHedgeSlider" min="0" max="90" step="1" value="45">
+          <div class="slider-row"><span>0%</span><b id="fuelHedgeVal">45%</b><span>90%</span></div>
+          <p class="note" id="fuelNote"></p>
+        </div>
+        <div class="card">
+          <h3>Interest-rate risk</h3>
+          <p class="sub">Extra interest a year on the floating (unhedged) part of the debt.</p>
+          <div id="interestBox"></div>
+          <label for="fixedSlider" style="font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--muted);display:block;margin-top:16px">FIXED / SWAPPED SHARE OF DEBT</label>
+          <input type="range" id="fixedSlider" min="0" max="100" step="1" value="58">
+          <div class="slider-row"><span>0%</span><b id="fixedVal">58%</b><span>100%</span></div>
+          <p class="note" id="interestNote"></p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Value-at-risk by currency (95%, one year)</h3>
+        <p class="sub">1.645 × volatility × unhedged exposure. Amber flags currencies hedged below the policy minimum.</p>
+        <div class="bars" id="varBars"></div>
+      </div>
+      <div class="card">
+        <h3>Currency exposure &amp; hedges (editable)</h3>
+        <p class="sub">Net 12-month exposure in USD m (+ more income than costs, − more costs). Hedged share and volatility in %.</p>
+        <table class="responsive"><thead><tr><th>Currency</th><th class="num">Exposure $m</th><th class="num">Hedged %</th><th class="num">Volatility %</th><th class="num">VaR $m</th><th>vs policy</th></tr></thead>
+        <tbody id="fxBody"></tbody></table>
+      </div>
+    </section>
+
+    <!-- 5 PAYMENTS -->
+    <section class="panel" id="panel-payments">
+      <div class="panel-head"><h2>Payment cost, mix &amp; settlement speed</h2>
+        <p>Payment acceptance is one of the biggest costs an airline can control, and every day cash spends in BSP,
+           CASS or acquirer settlement is working capital you do not have. Compare today&rsquo;s mix with a target mix
+           and see the annual saving and how much sooner cash arrives.</p></div>
+      <div class="card">
+        <h3>Current vs target payment mix</h3>
+        <p class="sub">Blended cost = Σ share × all-in cost. Cash released = annual sales ÷ 365 × change in average settlement days. Annual sales $14.5bn.</p>
+        <div class="mini-kpis" id="paySummary"></div>
+      </div>
+      <div class="card">
+        <h3>Payment mix (editable)</h3>
+        <p class="sub">Shares are % of annual sales; cost in basis points (all-in: interchange, scheme, acquirer, gateway, fraud tools); days from sale until cash is in the bank.</p>
+        <table class="responsive"><thead><tr><th>Method</th><th class="num">Share now %</th><th class="num">Share target %</th><th class="num">Cost bp</th><th class="num">Settle days</th><th class="num">Cost now $m/yr</th><th class="num">Cost target $m/yr</th></tr></thead>
+        <tbody id="payBody"></tbody></table>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Acceptance cost by method: current vs target (a year)</h3>
+          <p class="sub">Annual sales × share × cost. Moving volume from premium cards and buy-now-pay-later to pay-by-bank, debit and wallets cuts cost.</p>
+          <div class="legend"><span><i style="background:var(--amber)"></i>Current</span><span><i style="background:var(--green)"></i>Target</span></div>
+          <div class="bars" id="payCostBars"></div>
+        </div>
+        <div class="card">
+          <h3>Cash waiting to settle, by method</h3>
+          <p class="sub">Average cash in transit = annual sales ÷ 365 × share × settlement days. BSP and CASS settle slowest.</p>
+          <div class="bars" id="settleBars"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Settlement receipts by week (scenario applied)</h3>
+        <p class="sub">BSP, card acquirer, CASS, ICH and other receipts in the 13-week forecast, including any holdback released by acquirers.</p>
+        <div id="settleWeekChart"></div>
+        <p class="note" id="settleWeekNote"></p>
+      </div>
+    </section>
+
+    <!-- 6 COMPLIANCE -->
+    <section class="panel" id="panel-compliance">
+      <div class="panel-head"><h2>Compliance, e-invoicing &amp; ticket-to-order readiness</h2>
+        <p>E-invoicing, tax and regulatory rules differ by country, and the industry is moving from tickets to orders.
+           Track every obligation with an owner, a due date and readiness, and score finance readiness for Modern
+           Airline Retailing. <b>Sample rows and dates are illustrative only — replace them with obligations confirmed
+           by your tax and legal teams.</b></p></div>
+      <div class="card">
+        <h3>Obligations at a glance</h3>
+        <p class="sub">Open = not yet Live. At risk = due within 30 days and less than 60% ready.</p>
+        <div class="mini-kpis" id="compGlance"></div>
+      </div>
+      <div class="card">
+        <h3>Obligations tracker (editable)</h3>
+        <p class="sub">Readiness in %. Timing is measured from the as-of date (04 Dec 2026).</p>
+        <label for="obligationFilter" style="font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--muted)">SHOW</label>
+        <select id="obligationFilter" style="margin:6px 0 14px">
+          <option value="all">All obligations</option>
+          <option value="open">Open</option>
+          <option value="overdue">Overdue</option>
+          <option value="atrisk">At risk</option>
+          <option value="live">Live</option>
+        </select>
+        <table class="responsive"><thead><tr><th>Obligation</th><th>Owner</th><th>Area</th><th class="num">Due in days</th><th class="num">Readiness %</th><th>Status</th><th>Flag</th></tr></thead>
+        <tbody id="obligationsBody"></tbody></table>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Readiness of open obligations, by due date</h3>
+          <p class="sub">Open items sorted by due date; red is overdue, amber is at risk.</p>
+          <div class="bars" id="readinessBars"></div>
+        </div>
+        <div class="card">
+          <h3>Ticket-to-order (MAR) readiness by area</h3>
+          <p class="sub">Score = weight of live capabilities ÷ total weight. Foundational &lt; 35% · Developing 35–70% · Advanced &gt; 70%.</p>
+          <div class="bars" id="marBars"></div>
+          <p class="note" id="marNote"></p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Capability checklist (editable)</h3>
+        <p class="sub">Mark each capability Live as it goes live; weight 1–3 by importance.</p>
+        <table class="responsive"><thead><tr><th>Capability</th><th>Area</th><th class="num">Weight</th><th>Status</th></tr></thead>
+        <tbody id="capabilityBody"></tbody></table>
+      </div>
+    </section>
+
+    <!-- 7 POLICY -->
+    <section class="panel" id="panel-policy">
+      <div class="panel-head"><h2>Treasury policy &amp; limits</h2>
+        <p>These limits drive every alert and status flag in the tool. Defaults are illustrative — set them to your
+           board-approved treasury policy and watch the scorecard update.</p></div>
+      <div class="card">
+        <h3>Policy limits (what-if)</h3>
+        <p class="sub">Money in USD m; shares in %. The as-of date drives overdue and due-soon status.</p>
+        <div class="policy-grid">
+          <div><label for="polMinCash">MINIMUM CASH $M</label><input type="number" id="polMinCash" value="1500" step="10"></div>
+          <div><label for="polDays">DAYS CASH TARGET</label><input type="number" id="polDays" value="60" step="1"></div>
+          <div><label for="polTrapped">MAX TRAPPED CASH %</label><input type="number" id="polTrapped" value="10" step="0.5"></div>
+          <div><label for="polFuelLow">FUEL HEDGE BAND — LOW %</label><input type="number" id="polFuelLow" value="40" step="1"></div>
+          <div><label for="polFuelHigh">FUEL HEDGE BAND — HIGH %</label><input type="number" id="polFuelHigh" value="70" step="1"></div>
+          <div><label for="polFxMin">MIN FX HEDGE PER CURRENCY %</label><input type="number" id="polFxMin" value="50" step="1"></div>
+          <div><label for="polFixed">MIN FIXED / SWAPPED DEBT %</label><input type="number" id="polFixed" value="60" step="1"></div>
+          <div><label for="polPayMax">MAX BLENDED PAYMENT COST %</label><input type="number" id="polPayMax" value="1.10" step="0.01"></div>
+          <div><label for="polMar">MAR READINESS TARGET %</label><input type="number" id="polMar" value="70" step="1"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Policy scorecard</h3>
+        <p class="sub">Each indicator, its limit, status and the next step — updates as soon as you change a limit.</p>
+        <table class="responsive"><thead><tr><th>Indicator</th><th>Value</th><th>Policy</th><th>Status</th><th>Next step</th></tr></thead>
+        <tbody id="scorecardBody"></tbody></table>
+      </div>
+      <div class="card">
+        <h3>Headroom over the minimum, by week</h3>
+        <p class="sub">Scenario closing cash minus the policy minimum. Raise the minimum and see which weeks drop below zero.</p>
+        <div id="headroomChart"></div>
+      </div>
+    </section>
+
+    <!-- 8 DATA -->
+    <section class="panel" id="panel-data">
+      <div class="panel-head"><h2>Data &amp; method</h2>
+        <p>What goes in, how every number is calculated, and how to run the tool on your own data.</p></div>
+      <div class="card">
+        <h3>Use it with your own data — 4 steps</h3>
+        <p class="sub">Everything stays in your browser; nothing is uploaded.</p>
+        <div class="steps">
+          <div class="step"><div class="n">1</div><b>Download the CSV template</b>
+            <p>In the left rail pick a dataset (balances, FX exposures, payment mix or obligations) and press <i>CSV template</i>. It holds the column names and the current rows as examples.</p></div>
+          <div class="step"><div class="n">2</div><b>Fill it from your systems</b>
+            <p>E.g. bank balances from the treasury management system, BSP/CASS/ICH calendars and statements, acquirer and PSP reports, the hedge book, and the tax and compliance tracker.</p></div>
+          <div class="step"><div class="n">3</div><b>Import</b>
+            <p>Choose the same dataset and press <i>Import CSV</i>. Columns are matched by header name and every tab recalculates at once.</p></div>
+          <div class="step"><div class="n">4</div><b>Save the scenario</b>
+            <p>Set your policy limits and stress levers, then press <i>Save scenario</i> to keep a file you can reload or share; <i>Reset sample</i> brings back the illustrative data.</p></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Datasets and columns</h3>
+        <p class="sub">Typical sources are examples only — use whatever system holds the data in your airline.</p>
+        <table class="responsive"><thead><tr><th>Dataset</th><th>Columns</th><th>Typical source</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Dataset"><b>Cash balances</b></td><td data-label="Columns">country, currency, localBalance, fxRate, status, daysPending</td><td data-label="Source">Treasury management system / bank statements</td></tr>
+          <tr><td data-label="Dataset"><b>FX exposures</b></td><td data-label="Columns">currency, exposure, hedgedPct, volatilityPct</td><td data-label="Source">Hedge book / FP&amp;A exposure forecast</td></tr>
+          <tr><td data-label="Dataset"><b>Payment mix</b></td><td data-label="Columns">method, shareNow, shareTarget, costBp, settleDays</td><td data-label="Source">Acquirer &amp; PSP reports, BSP/CASS statements</td></tr>
+          <tr><td data-label="Dataset"><b>Obligations</b></td><td data-label="Columns">name, owner, area, dueDays, readinessPct, status</td><td data-label="Source">Tax &amp; legal compliance tracker</td></tr>
+        </tbody></table>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Method in plain words</h3>
+          <p class="sub">The arithmetic behind every tab.</p>
+          <ol class="method">
+            <li><b>13-week forecast.</b> Closing cash = opening + receipts − payments ± one-off events, week by week.</li>
+            <li><b>Stress window.</b> Shocks build through the first eight weeks: receipts lines lose the drop and devaluation share, card lines also lose the holdback, fuel lines take the fuel price change. The base case always uses zero shocks.</li>
+            <li><b>Liquidity measures.</b> Lowest closing cash and its week; headroom = lowest − minimum; weeks below minimum; days cash on hand = week-13 cash ÷ average daily cash out.</li>
+            <li><b>Trapped cash.</b> USD = local balance ÷ FX rate; trapped % = (Delayed + Blocked) ÷ total; devaluation loss = restricted USD × devaluation %.</li>
+            <li><b>Fuel.</b> Hedged cost = volume × (hedge ratio × hedge price + (1 − ratio) × market price); each +$10/bbl adds volume × 10 × (1 − ratio).</li>
+            <li><b>FX value-at-risk.</b> 1.645 × annual volatility × |exposure| × (1 − hedged), per currency, summed with no diversification benefit (conservative).</li>
+            <li><b>Interest rate.</b> Debt × (1 − fixed share) × shock ÷ 10,000 a year.</li>
+            <li><b>Payments.</b> Cost = sales × share × cost (bp ÷ 10,000); saving = current − target; average settlement days = Σ share × days; cash released = sales ÷ 365 × (current − target days).</li>
+            <li><b>Compliance &amp; MAR.</b> Open = not Live; overdue = open and past due; at risk = due in 0–30 days and under 60% ready. Readiness = Σ live weights ÷ Σ weights.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>Assumptions &amp; limitations</h3>
+          <p class="sub">Read before acting on a number.</p>
+          <ul class="plain">
+            <li>Sample data describes a fictional network carrier with about $14.5bn of annual sales — it is not any real airline&rsquo;s data. All limits are illustrative defaults; set them to your policy.</li>
+            <li>The forecast is driver-based (run-rate lines plus one-off events); replace the lines with your own weekly forecast for lumpy flows, and enter debt service, pre-delivery payments and tax as one-off events.</li>
+            <li>Stress scenarios apply uniform shocks inside one window; they do not model second-round effects (e.g. lower fuel burn when capacity is cut).</li>
+            <li>VaR is parametric, one-year, 95% and per currency with no correlation benefit; fuel uses a single average hedge price (no option payoffs or basis risk).</li>
+            <li>Obligation dates are illustrative and not real regulatory deadlines. Decision support against your policy — not investment advice.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <b>Airline Treasury Command Center</b> — portfolio project by Ehsan Ullah. Illustrative sample data for a fictional
+  network carrier; not any real airline&rsquo;s figures, and not investment advice. Scenario, levers, policy limits and
+  editable tables all recalculate live in the browser.
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ================= data ================= */
+var OPENING = 1848;
+var BASE_CLOSING = [1876,1901,1882,1908,1939,1826,1853,1714,1753,1893,1931,1871,1842];
+var RECEIPTS = [282,285,278,286,290,276,284,272,288,295,292,284,280];
+var ONE_OFFS = [20,0,-40,0,25,-130,0,-160,0,120,0,-75,-45];
+var ONE_OFF_LABELS = {1:"Sale-and-leaseback proceeds",3:"Debt service",5:"Credit-line drawing",6:"Aircraft pre-delivery payment",8:"Debt service + tax",10:"Sale-and-leaseback proceeds",12:"Aircraft pre-delivery payment",13:"Tax payment"};
+var RAMP = [0.18,0.32,0.45,0.58,0.70,0.82,0.92,1,0.97,0.94,0.90,0.86,0.82];
+var RAMP_HOLD = [0.18,0.32,0.45,0.58,0.70,0.82,0.92,1,0.98,0.90,0.72,0.55,0.40];
+var ANNUAL_SALES = 14500; /* USD m */
+var FUEL_VOLUME = 38; /* m bbl */ var FUEL_MARKET = 92, FUEL_HEDGE_PRICE = 84, FUEL_BUDGET = 88;
+var TOTAL_DEBT = 3190;
+
+var PRESETS = {
+  base:     {name:"Base case", short:"Base", receipts:0, fuel:0, holdback:0, deval:0, window:"none"},
+  airspace: {name:"Airspace closure", short:"Airspace", receipts:20, fuel:0, holdback:0, deval:0, window:"weeks 1–8"},
+  fuel:     {name:"Fuel spike +35%", short:"Fuel +35%", receipts:0, fuel:35, holdback:0, deval:0, window:"weeks 1–8"},
+  emfx:     {name:"EM currency devaluation", short:"EM FX", receipts:0, fuel:0, holdback:0, deval:30, window:"weeks 1–8"},
+  holdback: {name:"Card acquirer holdback", short:"Holdback", receipts:0, fuel:0, holdback:50, deval:0, window:"weeks 1–8, released after"},
+  demand:   {name:"Severe demand shock", short:"Demand", receipts:45, fuel:0, holdback:0, deval:0, window:"weeks 1–8"}
+};
+
+function defaultData(){
+  return {
+    balances:[
+      {country:"United States",currency:"USD",localBalance:840,fxRate:1,status:"Free",daysPending:0},
+      {country:"Eurozone",currency:"EUR",localBalance:267,fxRate:0.92,status:"Free",daysPending:0},
+      {country:"United Kingdom",currency:"GBP",localBalance:106,fxRate:0.785,status:"Free",daysPending:0},
+      {country:"UAE",currency:"AED",localBalance:422,fxRate:3.67,status:"Free",daysPending:0},
+      {country:"Japan",currency:"JPY",localBalance:14250,fxRate:150,status:"Free",daysPending:0},
+      {country:"Australia",currency:"AUD",localBalance:132,fxRate:1.535,status:"Free",daysPending:0},
+      {country:"India",currency:"INR",localBalance:3340,fxRate:83.5,status:"Delayed",daysPending:74},
+      {country:"Nigeria",currency:"NGN",localBalance:192000,fxRate:1600,status:"Blocked",daysPending:240},
+      {country:"Egypt",currency:"EGP",localBalance:3250,fxRate:50,status:"Blocked",daysPending:150}
+    ],
+    fx:[
+      {currency:"EUR",exposure:620,hedgedPct:55,volatilityPct:10.5},
+      {currency:"GBP",exposure:300,hedgedPct:60,volatilityPct:10},
+      {currency:"INR",exposure:-240,hedgedPct:20,volatilityPct:10},
+      {currency:"JPY",exposure:-220,hedgedPct:40,volatilityPct:9},
+      {currency:"AUD",exposure:-160,hedgedPct:30,volatilityPct:11},
+      {currency:"CNY",exposure:-150,hedgedPct:0,volatilityPct:6.5}
+    ],
+    payments:[
+      {method:"Premium credit cards",shareNow:32,shareTarget:28,costBp:140,settleDays:3},
+      {method:"Standard credit cards",shareNow:26,shareTarget:23,costBp:90,settleDays:2},
+      {method:"Debit cards",shareNow:14,shareTarget:20,costBp:45,settleDays:1},
+      {method:"Pay by bank",shareNow:5,shareTarget:10,costBp:20,settleDays:0},
+      {method:"Digital wallets",shareNow:9,shareTarget:9,costBp:85,settleDays:2},
+      {method:"Buy now, pay later",shareNow:4,shareTarget:3,costBp:260,settleDays:7},
+      {method:"BSP / CASS (agents & cargo)",shareNow:10,shareTarget:7,costBp:35,settleDays:10}
+    ],
+    obligations:[
+      {name:"Central-bank repatriation applications (blocked funds)",owner:"Treasury",area:"Treasury",dueDays:-2,readinessPct:35,status:"Open"},
+      {name:"India GST e-invoice reconciliation",owner:"Tax",area:"E-invoicing",dueDays:12,readinessPct:80,status:"Open"},
+      {name:"BSP/CASS financial criteria & bank guarantee review",owner:"Revenue Accounting",area:"Settlement",dueDays:18,readinessPct:10,status:"Open"},
+      {name:"Card scheme PCI DSS attestation",owner:"Payments",area:"Payments",dueDays:21,readinessPct:85,status:"Open"},
+      {name:"UAE e-invoicing readiness",owner:"Tax",area:"E-invoicing",dueDays:24,readinessPct:70,status:"Open"},
+      {name:"Hedge accounting documentation & effectiveness test (IFRS 9)",owner:"Treasury",area:"Hedging",dueDays:29,readinessPct:55,status:"Open"},
+      {name:"EU SAF mandate reporting",owner:"Sustainability",area:"Regulatory",dueDays:45,readinessPct:60,status:"Open"},
+      {name:"Sanctions screening payment controls",owner:"Compliance",area:"Payments",dueDays:55,readinessPct:75,status:"Open"},
+      {name:"Brazil tax reform invoice mapping",owner:"Tax",area:"E-invoicing",dueDays:68,readinessPct:40,status:"Open"},
+      {name:"IATA ONE Order finance controls",owner:"Finance Transformation",area:"MAR",dueDays:90,readinessPct:30,status:"Open"}
+    ],
+    capabilities:[
+      {name:"Offer & order data model",area:"Commercial",weight:3,live:true},
+      {name:"Dynamic offer pricing",area:"Commercial",weight:2,live:false},
+      {name:"Order accounting & revenue recognition",area:"Finance",weight:3,live:true},
+      {name:"Interline settlement (ICH)",area:"Finance",weight:2,live:false},
+      {name:"Payment orchestration",area:"Payments",weight:2,live:true},
+      {name:"Refund-to-original-payment automation",area:"Payments",weight:2,live:false},
+      {name:"Order servicing & disruption rebooking",area:"Servicing",weight:3,live:false},
+      {name:"Ancillary fulfilment",area:"Servicing",weight:1,live:false},
+      {name:"Customer data platform",area:"Data & controls",weight:2,live:false}
+    ]
+  };
+}
+
+var state = {
+  scenario:"base",
+  levers:{receipts:0,fuel:0,holdback:0,deval:0,minCash:1500},
+  policy:{daysTarget:60,trappedMax:10,fuelLow:40,fuelHigh:70,fxMin:50,fixedMin:60,payMax:1.10,marTarget:70},
+  fuelHedge:45, fixedShare:58,
+  data:defaultData()
+};
+
+/* ================= helpers ================= */
+function $(id){return document.getElementById(id);}
+function fmt(n){return Math.round(n).toLocaleString("en-US");}
+function money(n){return "$"+fmt(n)+"m";}
+function moneySigned(n){return (n<0?"−$":"+$")+fmt(Math.abs(n))+"m";}
+function pct(n,d){return n.toFixed(d===undefined?1:d)+"%";}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+var toastTimer=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show");},3200);}
+
+/* ================= model ================= */
+function impactAt(levers,i){
+  var receipts = levers.receipts/100*1140*RAMP[i];
+  var fuel = levers.fuel/100*430*RAMP[i];
+  var hold = levers.holdback/100*410*RAMP_HOLD[i];
+  var deval = levers.deval/100*410*RAMP[i];
+  return {receipts:receipts,fuel:fuel,hold:hold,deval:deval,total:receipts+fuel+hold+deval};
+}
+function closingFor(levers){
+  return BASE_CLOSING.map(function(c,i){return c-impactAt(levers,i).total;});
+}
+function summarise(levers){
+  var closing=closingFor(levers);
+  var low=Math.min.apply(null,closing), lowWeek=closing.indexOf(low)+1;
+  var daily=32.9*(1+levers.fuel/100*0.18);
+  return {closing:closing,low:low,lowWeek:lowWeek,headroom:low-levers.minCash,
+    weeksBelow:closing.filter(function(c){return c<levers.minCash;}).length,
+    week13:closing[12],days:closing[12]/daily};
+}
+function trappedCalc(){
+  var rows=state.data.balances.map(function(b){return {b:b,usd:b.fxRate?b.localBalance/b.fxRate:0};});
+  var total=rows.reduce(function(s,r){return s+r.usd;},0);
+  var delayed=rows.filter(function(r){return r.b.status==="Delayed";}).reduce(function(s,r){return s+r.usd;},0);
+  var blocked=rows.filter(function(r){return r.b.status==="Blocked";}).reduce(function(s,r){return s+r.usd;},0);
+  var free=total-delayed-blocked, trapped=delayed+blocked;
+  return {rows:rows,total:total,free:free,delayed:delayed,blocked:blocked,trapped:trapped,
+    trappedPct:total?trapped/total*100:0};
+}
+function fxCalc(){
+  var rows=state.data.fx.map(function(f){
+    var varr=1.645*(f.volatilityPct/100)*Math.abs(f.exposure)*(1-f.hedgedPct/100);
+    return {f:f,varr:varr,below:f.hedgedPct<state.policy.fxMin};
+  });
+  var totalVar=rows.reduce(function(s,r){return s+r.varr;},0);
+  var below=rows.filter(function(r){return r.below;});
+  var expTotal=rows.reduce(function(s,r){return s+Math.abs(r.f.exposure);},0);
+  var hedgedAmt=rows.reduce(function(s,r){return s+Math.abs(r.f.exposure)*r.f.hedgedPct/100;},0);
+  return {rows:rows,totalVar:totalVar,below:below,
+    belowVar:below.reduce(function(s,r){return s+r.varr;},0),
+    cover:expTotal?hedgedAmt/expTotal*100:0};
+}
+function payCalc(){
+  var rows=state.data.payments.map(function(p){
+    return {p:p,
+      costNow:ANNUAL_SALES*p.shareNow/100*p.costBp/10000,
+      costTarget:ANNUAL_SALES*p.shareTarget/100*p.costBp/10000,
+      inTransit:ANNUAL_SALES/365*p.shareNow/100*p.settleDays};
+  });
+  var shareNow=rows.reduce(function(s,r){return s+r.p.shareNow;},0)||1;
+  var shareT=rows.reduce(function(s,r){return s+r.p.shareTarget;},0)||1;
+  var blendedNow=rows.reduce(function(s,r){return s+r.p.shareNow*r.p.costBp;},0)/shareNow/100;
+  var blendedT=rows.reduce(function(s,r){return s+r.p.shareTarget*r.p.costBp;},0)/shareT/100;
+  var daysNow=rows.reduce(function(s,r){return s+r.p.shareNow*r.p.settleDays;},0)/shareNow;
+  var daysT=rows.reduce(function(s,r){return s+r.p.shareTarget*r.p.settleDays;},0)/shareT;
+  var costNow=rows.reduce(function(s,r){return s+r.costNow;},0);
+  var costT=rows.reduce(function(s,r){return s+r.costTarget;},0);
+  return {rows:rows,blendedNow:blendedNow,blendedT:blendedT,daysNow:daysNow,daysT:daysT,
+    saving:costNow-costT,cashReleased:ANNUAL_SALES/365*(daysNow-daysT)};
+}
+function compCalc(){
+  var obs=state.data.obligations;
+  var open=obs.filter(function(o){return o.status!=="Live";});
+  var overdue=open.filter(function(o){return o.dueDays<0;});
+  var due30=open.filter(function(o){return o.dueDays>=0&&o.dueDays<=30;});
+  var atRisk=open.filter(function(o){return o.dueDays>=0&&o.dueDays<=30&&o.readinessPct<60;});
+  var caps=state.data.capabilities;
+  var wTotal=caps.reduce(function(s,c){return s+c.weight;},0);
+  var wLive=caps.filter(function(c){return c.live;}).reduce(function(s,c){return s+c.weight;},0);
+  return {open:open,overdue:overdue,due30:due30,atRisk:atRisk,
+    mar:wTotal?wLive/wTotal*100:0,
+    onTime:obs.length?(obs.length-overdue.length)/obs.length*100:100};
+}
+function fuelCalc(){
+  var ratio=state.fuelHedge/100;
+  var blended=ratio*FUEL_HEDGE_PRICE+(1-ratio)*FUEL_MARKET;
+  return {ratio:ratio,blended:blended,
+    annualCost:FUEL_VOLUME*blended,
+    vsBudget:FUEL_VOLUME*(blended-FUEL_BUDGET),
+    per10:FUEL_VOLUME*10*(1-ratio)};
+}
+
+/* ================= charts ================= */
+function lineChart(el,series,opts){
+  opts=opts||{};
+  var W=640,H=300,padL=64,padR=14,padT=18,padB=34;
+  var all=[];series.forEach(function(s){all=all.concat(s.data);});
+  if(opts.hline!==undefined)all.push(opts.hline);
+  var min=Math.min.apply(null,all),max=Math.max.apply(null,all);
+  var span=(max-min)||1;min-=span*0.12;max+=span*0.12;
+  if(opts.yMin!==undefined)min=opts.yMin;
+  function X(i,n){return padL+(W-padL-padR)*(n===1?0.5:i/(n-1));}
+  function Y(v){return padT+(H-padT-padB)*(1-(v-min)/(max-min));}
+  var out='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(opts.label||"chart")+'">';
+  for(var g=0;g<=4;g++){
+    var v=min+(max-min)*g/4,y=Y(v);
+    out+='<line x1="'+padL+'" x2="'+(W-padR)+'" y1="'+y+'" y2="'+y+'" stroke="#e3eaf3" stroke-width="1"/>';
+    out+='<text x="'+(padL-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#5b6b80">'+esc(opts.yFmt?opts.yFmt(v):fmt(v))+'</text>';
+  }
+  if(opts.hline!==undefined){
+    var hy=Y(opts.hline);
+    out+='<line x1="'+padL+'" x2="'+(W-padR)+'" y1="'+hy+'" y2="'+hy+'" stroke="#c0272d" stroke-width="2" stroke-dasharray="6 5"/>';
+    if(opts.hlineLabel)out+='<text x="'+(padL+4)+'" y="'+(hy-7)+'" font-size="11.5" font-weight="700" fill="#c0272d">'+esc(opts.hlineLabel)+'</text>';
+  }
+  if(opts.zeroLine&&min<0&&max>0){
+    out+='<line x1="'+padL+'" x2="'+(W-padR)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="#8aa3bd" stroke-width="1.5"/>';
+  }
+  series.forEach(function(s){
+    if(s.bars){
+      var n=s.data.length,bw=(W-padL-padR)/n*0.58;
+      s.data.forEach(function(v,i){
+        var y1=Y(Math.max(v,0)),y2=Y(Math.min(v,0));
+        var col=s.colorFn?s.colorFn(v,i):s.color;
+        out+='<rect x="'+(X(i,n)-bw/2)+'" y="'+y1+'" width="'+bw+'" height="'+Math.max(2,y2-y1)+'" rx="3" fill="'+col+'"><title>'+esc((opts.xLabels?opts.xLabels[i]:"")+" "+(opts.yFmt?opts.yFmt(v):fmt(v)))+'</title></rect>';
+        if(s.labels)out+='<text x="'+X(i,n)+'" y="'+(y1-6)+'" text-anchor="middle" font-size="11" font-weight="600" fill="#12233a">'+esc(opts.yFmt?opts.yFmt(v):fmt(v))+'</text>';
+      });
+    }else{
+      var pts=s.data.map(function(v,i){return X(i,s.data.length)+","+Y(v);}).join(" ");
+      out+='<polyline points="'+pts+'" fill="none" stroke="'+s.color+'" stroke-width="'+(s.width||2.5)+'" '+(s.dash?'stroke-dasharray="'+s.dash+'"':"")+' stroke-linejoin="round" stroke-linecap="round"/>';
+      if(s.dots)s.data.forEach(function(v,i){
+        out+='<circle cx="'+X(i,s.data.length)+'" cy="'+Y(v)+'" r="3.6" fill="#fff" stroke="'+s.color+'" stroke-width="2"><title>'+esc((opts.xLabels?opts.xLabels[i]:"")+" "+(opts.yFmt?opts.yFmt(v):fmt(v)))+'</title></circle>';
+      });
+    }
+  });
+  if(opts.xLabels){
+    var n=opts.xLabels.length;
+    opts.xLabels.forEach(function(l,i){
+      if(opts.xEvery&&i%opts.xEvery!==0&&i!==n-1)return;
+      out+='<text x="'+X(i,n)+'" y="'+(H-10)+'" text-anchor="middle" font-size="11" fill="#5b6b80">'+esc(l)+'</text>';
+    });
+  }
+  out+="</svg>";
+  el.innerHTML=out;
+}
+function weekLabels(){var a=[];for(var i=1;i<=13;i++)a.push("W"+i);return a;}
+function moneyAxis(v){return "$"+fmt(v)+"m";}
+
+function barRows(el,rows){
+  var max=Math.max.apply(null,rows.map(function(r){return Math.abs(r.value);}).concat([1]));
+  el.innerHTML=rows.map(function(r){
+    var w=Math.max(1.5,Math.abs(r.value)/max*100);
+    return '<div class="bar-row"><div class="bl">'+esc(r.label)+(r.sub?'<small>'+esc(r.sub)+'</small>':"")+'</div>'+
+      '<div class="bar-track"><div class="bar-fill '+(r.cls||"")+'" style="width:'+w+'%"></div></div>'+
+      '<div class="bv">'+esc(r.display)+'</div></div>';
+  }).join("");
+}
+
+/* ================= gauges ================= */
+function gaugeSVG(frac,color){
+  frac=Math.max(0,Math.min(1,frac));
+  var r=42,c=2*Math.PI*r,arc=c*0.75;
+  var angle=-135+270*frac;
+  var ticks="";
+  for(var i=0;i<=10;i++){
+    var a=(-135+27*i)*Math.PI/180;
+    var x1=52+36*Math.sin(a),y1=52-36*Math.cos(a),x2=52+40*Math.sin(a),y2=52-40*Math.cos(a);
+    ticks+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#47688c" stroke-width="1.6"/>';
+  }
+  return '<svg viewBox="0 0 104 104" aria-hidden="true">'+
+    '<circle cx="52" cy="52" r="'+r+'" fill="none" stroke="#1d3d63" stroke-width="8" stroke-dasharray="'+arc+' '+c+'" transform="rotate(135 52 52)" stroke-linecap="round"/>'+
+    '<circle cx="52" cy="52" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="8" stroke-dasharray="'+(arc*frac)+' '+c+'" transform="rotate(135 52 52)" stroke-linecap="round"/>'+
+    ticks+
+    '<g transform="rotate('+angle+' 52 52)"><line x1="52" y1="52" x2="52" y2="22" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g>'+
+    '<circle cx="52" cy="52" r="4.5" fill="#dbe9f8"/></svg>';
+}
+
+/* ================= policy rows & alerts ================= */
+function policyRows(ctx){
+  var s=ctx.sum,t=ctx.trap,f=ctx.fx,p=ctx.pay,c=ctx.comp,pol=state.policy;
+  function st(ok,watch){return ok?["Within policy","ok"]:(watch?["Watch","watch"]:["Breach","breach"]);}
+  var rows=[
+    {ind:"Liquidity low point",val:money(s.low)+" · week "+s.lowWeek,pol:"≥ "+money(state.levers.minCash)+" minimum",
+     status:st(s.low>=state.levers.minCash,false),next:s.low>=state.levers.minCash?"Keep the stress levers under weekly review.":"Draw committed facilities or defer one-off payments before week "+s.lowWeek+"."},
+    {ind:"Weeks below minimum",val:s.weeksBelow+" of 13",pol:"0 weeks",
+     status:st(s.weeksBelow===0,false),next:s.weeksBelow===0?"No action.":"Agree a funding plan for the weeks under the minimum."},
+    {ind:"Days cash on hand (week 13)",val:fmt(s.days)+" days",pol:"≥ "+pol.daysTarget+" days",
+     status:st(s.days>=pol.daysTarget,true),next:s.days>=pol.daysTarget?"No action.":"Review timing of capital payments or extend committed facilities."},
+    {ind:"Trapped cash share",val:pct(t.trappedPct)+" · "+money(t.trapped),pol:"≤ "+pol.trappedMax+"%",
+     status:st(t.trappedPct<=pol.trappedMax,false),next:t.trappedPct<=pol.trappedMax?"No action.":"Escalate repatriation through IATA and government channels; pay local costs from local balances."},
+    {ind:"Fuel hedge ratio",val:state.fuelHedge+"%",pol:pol.fuelLow+"%–"+pol.fuelHigh+"% band",
+     status:st(state.fuelHedge>=pol.fuelLow&&state.fuelHedge<=pol.fuelHigh,true),next:"Layer hedges toward the middle of the band on price weakness."},
+    {ind:"FX value-at-risk (95%, 1 yr)",val:money(f.totalVar),pol:"Each currency ≥ "+pol.fxMin+"% hedged",
+     status:st(f.below.length===0,true),next:f.below.length===0?"No action.":"Add forwards or natural offsets in "+f.below.map(function(r){return r.f.currency;}).join(", ")+"."},
+    {ind:"Fixed / swapped debt",val:state.fixedShare+"%",pol:"≥ "+pol.fixedMin+"%",
+     status:st(state.fixedShare>=pol.fixedMin,true),next:state.fixedShare>=pol.fixedMin?"No action.":"Swap about "+money(Math.max(0,(pol.fixedMin-state.fixedShare)/100*TOTAL_DEBT))+" of floating debt."},
+    {ind:"Blended payment cost",val:pct(p.blendedNow,2),pol:"≤ "+pct(pol.payMax,2),
+     status:st(p.blendedNow<=pol.payMax,false),next:"Shift mix toward pay-by-bank, debit and wallets to reach "+pct(p.blendedT,2)+"."},
+    {ind:"Compliance obligations",val:c.overdue.length+" overdue · "+c.due30.length+" due ≤ 30 days",pol:"0 overdue",
+     status:st(c.overdue.length===0,false),next:c.overdue.length===0?"No action.":"Escalate the overdue item to its owner and agree a new date today."},
+    {ind:"Ticket-to-order readiness",val:fmt(c.mar)+"% · "+(c.mar<35?"Foundational":c.mar<=70?"Developing":"Advanced"),pol:"> "+pol.marTarget+"% Advanced",
+     status:st(c.mar>pol.marTarget,true),next:"Fund the highest-weight planned capabilities first."}
+  ];
+  return rows;
+}
+function buildAlerts(ctx){
+  var s=ctx.sum,t=ctx.trap,f=ctx.fx,p=ctx.pay,c=ctx.comp,pol=state.policy,fuel=ctx.fuel;
+  var alerts=[];
+  if(t.trappedPct>pol.trappedMax){
+    var blockedNames=state.data.balances.filter(function(b){return b.status==="Blocked";})
+      .map(function(b){return b.currency+" ("+b.daysPending+" days)";}).join(" and ");
+    alerts.push({level:"action",label:"Action",text:"Trapped cash is "+pct(t.trappedPct)+" of total ("+money(t.trapped)+"), above the "+pol.trappedMax+"% limit. "+
+      (blockedNames?blockedNames+" remain blocked. ":"")+
+      "Escalate repatriation through IATA and government channels and pay local costs from local balances."});
+  }
+  c.overdue.forEach(function(o){
+    alerts.push({level:"action",label:"Action",text:"Overdue: \u201C"+o.name+"\u201D ("+o.owner+"), "+Math.abs(o.dueDays)+" days past due. Escalate to the owner and agree a new date today."});
+  });
+  if(s.low<state.levers.minCash){
+    alerts.push({level:"action",label:"Action",text:"Under "+ctx.scenarioName+", cash bottoms at "+money(s.low)+" in week "+s.lowWeek+", "+
+      money(state.levers.minCash-s.low)+" below the policy minimum for "+s.weeksBelow+" week(s). Pre-fund or defer payments before week "+s.lowWeek+"."});
+  }
+  if(s.days<pol.daysTarget){
+    var needed=(pol.daysTarget-s.days)*(s.week13/Math.max(1,s.days));
+    alerts.push({level:"watch",label:"Watch",text:"Days cash on hand at week 13 is "+fmt(s.days)+", below the "+pol.daysTarget+"-day target: about "+money(needed)+" more cash is needed. Review timing of capital payments or extend committed facilities."});
+  }
+  alerts.push({level:"watch",label:"Watch",text:"Fuel is running "+money(Math.abs(fuel.vsBudget))+" a year "+(fuel.vsBudget>=0?"above":"below")+" budget at $"+FUEL_MARKET+"/bbl, and each +$10/bbl adds "+money(fuel.per10)+". Consider layering hedges toward the top of the "+pol.fuelHigh+"% band."});
+  if(f.below.length){
+    alerts.push({level:"watch",label:"Watch",text:f.below.length+" currencies are hedged below the "+pol.fxMin+"% minimum ("+
+      f.below.map(function(r){return r.f.currency+" "+r.f.hedgedPct+"%";}).join(", ")+"), carrying "+money(f.belowVar)+" of the "+money(f.totalVar)+" VaR. Add forwards or natural offsets to reach policy."});
+  }
+  if(state.fixedShare<pol.fixedMin){
+    var floating=TOTAL_DEBT*(1-state.fixedShare/100);
+    alerts.push({level:"watch",label:"Watch",text:"Fixed or swapped debt is "+state.fixedShare+"%, below the "+pol.fixedMin+"% policy. Swap about "+
+      money((pol.fixedMin-state.fixedShare)/100*TOTAL_DEBT)+" of floating debt; a +100bp move costs "+money(floating*0.01)+" a year today."});
+  }
+  if(c.atRisk.length){
+    alerts.push({level:"watch",label:"Watch",text:c.atRisk.length+" obligation(s) due within 30 days are less than 60% ready: "+
+      c.atRisk.map(function(o){return "\u201C"+o.name+"\u201D ("+o.readinessPct+"%, "+o.dueDays+" days)";}).join(" and ")+". Assign resources and track weekly."});
+  }
+  alerts.push({level:"info",label:"Info",text:"Moving to the target payment mix cuts acceptance cost from "+pct(p.blendedNow,2)+" to "+pct(p.blendedT,2)+
+    " ("+money(p.saving)+" a year) and brings cash in "+Math.max(0,p.daysNow-p.daysT).toFixed(1)+" days sooner ("+money(Math.max(0,p.cashReleased))+")."});
+  return alerts;
+}
+
+/* ================= render: dynamic ================= */
+function scenarioName(){return state.scenario==="custom"?"Custom levers":PRESETS[state.scenario].name;}
+function renderDynamic(){
+  var sum=summarise(state.levers), trap=trappedCalc(), fx=fxCalc(), pay=payCalc(), comp=compCalc(), fuel=fuelCalc();
+  var ctx={sum:sum,trap:trap,fx:fx,pay:pay,comp:comp,fuel:fuel,scenarioName:scenarioName()};
+  var pol=state.policy, minCash=state.levers.minCash;
+  var alerts=buildAlerts(ctx);
+  var actionCount=alerts.filter(function(a){return a.level==="action";}).length;
+
+  /* header / hero */
+  $("actionsCount").textContent=actionCount;
+  $("heroActionsCount").textContent=actionCount;
+  var tickerItems=alerts.filter(function(a){return a.level==="action";})
+    .map(function(a){return '<span><span class="tag">ACTION</span>'+esc(a.text)+'</span>';}).join("");
+  if(!tickerItems)tickerItems='<span><span class="tag">ACTION</span>No actions breach policy under the current scenario.</span>';
+  $("tickerTrack").innerHTML=tickerItems+tickerItems;
+  $("pfdScenario").textContent=scenarioName();
+  $("pfdWorst").textContent="W"+(sum.lowWeek<10?"0":"")+sum.lowWeek+" · "+money(sum.low);
+  $("pfdTrapped").textContent=money(trap.trapped)+" · "+pct(trap.trappedPct);
+  $("pfdLow").textContent=money(sum.low);
+  $("pfdLow").style.borderColor=sum.low>=minCash?"#34d399":"#ff8a80";
+  $("pfdLow").style.color=sum.low>=minCash?"#7ee2a8":"#ff8a80";
+  $("pfdDays").textContent=fmt(sum.days)+" d";
+  $("pfdHeadroom").textContent=moneySigned(sum.headroom);
+  $("pfdHeadroom").style.color=sum.headroom>=0?"#7ee2a8":"#ff8a80";
+  $("pfdFuel").textContent=state.fuelHedge+"%";
+
+  var gauges=[
+    {frac:Math.max(0,sum.headroom)/400,color:sum.headroom>=0?"#34d399":"#f04438",val:money(sum.headroom),lab:"LOW-POINT HEADROOM",sub:"lowest "+money(sum.low)+" · wk "+sum.lowWeek},
+    {frac:sum.days/90,color:sum.days>=pol.daysTarget?"#34d399":"#f4c95c",val:fmt(sum.days)+" d",lab:"DAYS CASH ON HAND",sub:"target "+pol.daysTarget+" days"},
+    {frac:trap.trappedPct/20,color:trap.trappedPct<=pol.trappedMax?"#34d399":"#f04438",val:pct(trap.trappedPct),lab:"TRAPPED CASH",sub:money(trap.trapped)+" · limit "+pol.trappedMax+"%"},
+    {frac:fx.cover/100,color:fx.below.length?"#f4c95c":"#34d399",val:pct(fx.cover),lab:"FX HEDGE COVER",sub:fx.below.length+" of "+state.data.fx.length+" under "+pol.fxMin+"% min"},
+    {frac:pay.blendedNow/1.6,color:pay.blendedNow<=pol.payMax?"#34d399":"#f04438",val:pct(pay.blendedNow,2),lab:"PAYMENT COST",sub:"target mix "+pct(pay.blendedT,2)},
+    {frac:comp.onTime/100,color:comp.overdue.length?"#f04438":"#34d399",val:fmt(comp.onTime)+"%",lab:"COMPLIANCE ON TIME",sub:comp.overdue.length+" overdue · "+comp.atRisk.length+" at risk"}
+  ];
+  $("gauges").innerHTML=gauges.map(function(g){
+    return '<div class="gauge">'+gaugeSVG(g.frac,g.color)+'<div class="val">'+esc(g.val)+'</div><div class="lab">'+esc(g.lab)+'</div><div class="sub">'+esc(g.sub)+'</div></div>';
+  }).join("");
+
+  /* context + KPIs */
+  $("ctxScenario").textContent=scenarioName();
+  $("ctxShock").textContent=state.scenario==="custom"?"custom levers":PRESETS[state.scenario].window;
+  $("ctxMin").textContent=money(minCash);
+  $("ctxLow").textContent=money(sum.low)+" (wk "+sum.lowWeek+")";
+  $("kLow").textContent=money(sum.low);
+  $("kLowSub").innerHTML="Week "+sum.lowWeek+" · headroom "+money(sum.headroom)+" · "+esc(scenarioName());
+  $("kpiLow").className="kpi"+(sum.low<minCash?" red":"");
+  $("kDays").textContent=fmt(sum.days)+" days";
+  $("kDaysSub").innerHTML=(sum.days<pol.daysTarget?'<span class="down">▼</span> ':"")+"Week 13 · target "+pol.daysTarget+" days";
+  $("kpiDays").className="kpi"+(sum.days<pol.daysTarget?" amber":"");
+  $("kTrapped").textContent=pct(trap.trappedPct);
+  $("kTrappedSub").innerHTML=(trap.trappedPct>pol.trappedMax?'<span class="bad">▲</span> ':"")+money(trap.trapped)+" not usable · limit "+pol.trappedMax+"%";
+  $("kpiTrapped").className="kpi"+(trap.trappedPct>pol.trappedMax?" red":"");
+  $("kVar").textContent=money(fx.totalVar);
+  $("kVarSub").textContent=fx.below.length+" of "+state.data.fx.length+" currencies below "+pol.fxMin+"% hedge";
+  $("kpiVar").className="kpi"+(fx.below.length?" amber":"");
+  $("kPay").textContent=pct(pay.blendedNow,2);
+  $("kPaySub").textContent="Target mix "+pct(pay.blendedT,2)+" · saves "+money(pay.saving)+" a year";
+  $("kpiPay").className="kpi"+(pay.blendedNow>pol.payMax?" red":"");
+  $("kComp").textContent=comp.overdue.length+" overdue";
+  $("kCompSub").textContent=comp.due30.length+" due within 30 days · "+comp.atRisk.length+" at risk";
+  $("kpiComp").className="kpi"+(comp.overdue.length?" red":comp.atRisk.length?" amber":"");
+
+  /* overview */
+  $("alertsList").innerHTML=alerts.map(function(a){
+    return '<div class="alert"><span class="chip '+a.level+'">'+a.label+'</span><span>'+esc(a.text)+'</span></div>';
+  }).join("");
+  $("ovScenarioName").textContent=scenarioName();
+  $("ovLegendName").textContent=scenarioName();
+  var baseClosing=closingFor({receipts:0,fuel:0,holdback:0,deval:0,minCash:minCash});
+  var chartOpts={xLabels:weekLabels(),xEvery:2,yFmt:moneyAxis,hline:minCash,hlineLabel:"Policy minimum "+money(minCash),label:"Projected closing cash by week"};
+  lineChart($("overviewChart"),[
+    {data:baseClosing,color:"#8aa3bd",dash:"2 5",width:2},
+    {data:sum.closing,color:"#e8a317",width:3,dots:true}
+  ],chartOpts);
+  lineChart($("liqChart"),[
+    {data:baseClosing,color:"#8aa3bd",dash:"2 5",width:2},
+    {data:sum.closing,color:"#0b63c4",width:3,dots:true}
+  ],chartOpts);
+  var statsHTML='<div><small>LOWEST</small><b class="'+(sum.low>=minCash?"good":"bad")+'">'+money(sum.low)+' · wk '+sum.lowWeek+'</b></div>'+
+    '<div><small>HEADROOM</small><b>'+money(sum.headroom)+'</b></div>'+
+    '<div><small>WEEKS BELOW MINIMUM</small><b class="'+(sum.weeksBelow?"bad":"good")+'">'+sum.weeksBelow+' of 13</b></div>';
+  $("overviewStats").innerHTML=statsHTML;
+  $("liqStats").innerHTML=statsHTML;
+  $("stressMinLabel").textContent=money(minCash);
+
+  var rows=policyRows(ctx);
+  $("policySummaryBody").innerHTML=rows.map(function(r){
+    return '<tr><td data-label="Indicator">'+esc(r.ind)+'</td><td data-label="Value">'+esc(r.val)+'</td><td data-label="Policy">'+esc(r.pol)+'</td><td data-label="Status"><span class="chip '+r.status[1]+'">'+r.status[0]+'</span></td></tr>';
+  }).join("");
+  $("scorecardBody").innerHTML=rows.map(function(r){
+    return '<tr><td data-label="Indicator">'+esc(r.ind)+'</td><td data-label="Value">'+esc(r.val)+'</td><td data-label="Policy">'+esc(r.pol)+'</td><td data-label="Status"><span class="chip '+r.status[1]+'">'+r.status[0]+'</span></td><td data-label="Next step">'+esc(r.next)+'</td></tr>';
+  }).join("");
+
+  var presetKeys=Object.keys(PRESETS);
+  var presetSums=presetKeys.map(function(k){
+    var p=PRESETS[k];
+    return {key:k,preset:p,sum:summarise({receipts:p.receipts,fuel:p.fuel,holdback:p.holdback,deval:p.deval,minCash:minCash})};
+  });
+  lineChart($("stressBars"),[{bars:true,labels:true,data:presetSums.map(function(x){return x.sum.low;}),
+    colorFn:function(v){return v<minCash?"#c0272d":"#e8a317";}}],
+    {xLabels:presetSums.map(function(x){return x.preset.short;}),yFmt:moneyAxis,yMin:0,hline:minCash,label:"Lowest cash under each stress scenario"});
+
+  /* liquidity */
+  $("presetRow").innerHTML=presetKeys.map(function(k){
+    return '<button type="button" class="preset'+(state.scenario===k?" active":"")+'" data-preset="'+k+'">'+esc(PRESETS[k].name)+'</button>';
+  }).join("");
+  $("liqResult").innerHTML=
+    '<div class="mk"><small>LOWEST CASH</small><b>'+money(sum.low)+'</b><span>week '+sum.lowWeek+' · '+esc(scenarioName())+'</span></div>'+
+    '<div class="mk"><small>HEADROOM VS MINIMUM</small><b style="color:'+(sum.headroom>=0?"var(--green)":"var(--red)")+'">'+moneySigned(sum.headroom)+'</b><span>minimum '+money(minCash)+'</span></div>'+
+    '<div class="mk"><small>WEEKS BELOW MINIMUM</small><b>'+sum.weeksBelow+' of 13</b><span>'+(sum.weeksBelow?"funding plan required":"inside policy all quarter")+'</span></div>'+
+    '<div class="mk"><small>DAYS CASH ON HAND</small><b>'+fmt(sum.days)+' days</b><span>week-13 cash '+money(sum.week13)+' · target '+pol.daysTarget+'</span></div>';
+
+  var nets=sum.closing.map(function(c,i){return c-(i===0?OPENING:sum.closing[i-1]);});
+  lineChart($("netChart"),[{bars:true,data:nets,colorFn:function(v){return v<0?"#c0272d":"#128a4c";}}],
+    {xLabels:weekLabels(),xEvery:2,yFmt:function(v){return (v<0?"−$":"$")+fmt(Math.abs(v))+"m";},zeroLine:true,label:"Weekly net cash flow"});
+  var burnWeeks=nets.map(function(n,i){return n<0?"W"+(i+1):null;}).filter(Boolean);
+  $("netNote").textContent="Cash-burning weeks: "+(burnWeeks.join(", ")||"none")+". The week-8 trough combines debt service and tax with the seasonal receipts dip.";
+
+  $("stressTableBody").innerHTML=presetSums.map(function(x){
+    return '<tr'+(state.scenario===x.key?' class="current"':"")+'><td data-label="Scenario">'+esc(x.preset.name)+'</td>'+
+      '<td class="num" data-label="Lowest cash">'+money(x.sum.low)+'</td><td class="num" data-label="Low week">'+x.sum.lowWeek+'</td>'+
+      '<td class="num" data-label="Headroom">'+moneySigned(x.sum.headroom)+'</td><td class="num" data-label="Weeks below min">'+x.sum.weeksBelow+'</td>'+
+      '<td class="num" data-label="Week-13 cash">'+money(x.sum.week13)+'</td><td class="num" data-label="Days cash">'+fmt(x.sum.days)+'</td></tr>';
+  }).join("");
+
+  var prevImpact={receipts:0,fuel:0,hold:0,deval:0};
+  var totReceipts=0,totPayments=0,totOneOff=0;
+  $("forecastBody").innerHTML=sum.closing.map(function(c,i){
+    var imp=impactAt(state.levers,i);
+    var receiptsHit=(imp.receipts-prevImpact.receipts)+(imp.hold-prevImpact.hold)+(imp.deval-prevImpact.deval);
+    var fuelHit=imp.fuel-prevImpact.fuel;
+    prevImpact=imp;
+    var baseNet=BASE_CLOSING[i]-(i===0?OPENING:BASE_CLOSING[i-1]);
+    var basePayments=RECEIPTS[i]+ONE_OFFS[i]-baseNet;
+    var receipts=RECEIPTS[i]-receiptsHit, payments=basePayments+fuelHit;
+    totReceipts+=receipts;totPayments+=payments;totOneOff+=ONE_OFFS[i];
+    var net=receipts-payments+ONE_OFFS[i];
+    return '<tr'+(c<minCash?' class="below"':"")+'><td data-label="Week">W'+(i+1)+'</td>'+
+      '<td class="num" data-label="Receipts">'+fmt(receipts)+'</td><td class="num" data-label="Payments">−'+fmt(payments)+'</td>'+
+      '<td class="num" data-label="One-off events">'+(ONE_OFFS[i]===0?"—":(ONE_OFFS[i]>0?"+":"−")+fmt(Math.abs(ONE_OFFS[i])))+'</td>'+
+      '<td class="num" data-label="Net flow">'+(net<0?"−":"+")+fmt(Math.abs(net))+'</td>'+
+      '<td class="num" data-label="Closing cash"><b>'+fmt(c)+'</b></td></tr>';
+  }).join("");
+
+  barRows($("bridgeBars"),[
+    {label:"Opening cash (week 0)",value:OPENING,display:money(OPENING),cls:"grey"},
+    {label:"Receipts, 13 weeks",value:totReceipts,display:"+"+money(totReceipts),cls:"green"},
+    {label:"Operating payments",value:totPayments,display:"−"+money(totPayments),cls:"red"},
+    {label:"One-off events, net",value:Math.abs(totOneOff),display:(totOneOff<0?"−":"+")+money(Math.abs(totOneOff)),cls:totOneOff<0?"amber":"green"},
+    {label:"Closing cash (week 13)",value:sum.week13,display:money(sum.week13),cls:""}
+  ]);
+
+  /* trapped */
+  $("trappedSummary").innerHTML=
+    '<div class="mk"><small>TOTAL CASH</small><b>'+money(trap.total)+'</b><span>across '+state.data.balances.length+' balances</span></div>'+
+    '<div class="mk"><small>USABLE NOW</small><b style="color:var(--green)">'+money(trap.free)+'</b><span>'+pct(trap.total?trap.free/trap.total*100:0)+' of total</span></div>'+
+    '<div class="mk"><small>TRAPPED</small><b style="color:var(--red)">'+money(trap.trapped)+'</b><span>'+pct(trap.trappedPct)+' · limit '+pol.trappedMax+'%</span></div>'+
+    '<div class="mk"><small>BLOCKED</small><b>'+money(trap.blocked)+'</b><span>delayed '+money(trap.delayed)+'</span></div>';
+  var stackParts=[["Free",trap.free,"#128a4c"],["Delayed",trap.delayed,"#e8a317"],["Blocked",trap.blocked,"#c0272d"]];
+  $("trappedStack").innerHTML=stackParts.map(function(p){
+    var w=trap.total?p[1]/trap.total*100:0;
+    return '<div style="width:'+w+'%;background:'+p[2]+'">'+(w>9?esc(p[0])+" "+pct(w,0):"")+'</div>';
+  }).join("");
+  barRows($("countryBars"),trap.rows.slice().sort(function(a,b){return b.usd-a.usd;}).map(function(r){
+    return {label:r.b.country,sub:r.b.currency+" · "+r.b.status+(r.b.daysPending?" · "+r.b.daysPending+" days pending":""),
+      value:r.usd,display:money(r.usd),
+      cls:r.b.status==="Blocked"?"red":r.b.status==="Delayed"?"amber":"green"};
+  }));
+  var devalLoss=trap.trapped*state.levers.deval/100;
+  $("devalSummary").innerHTML=
+    '<div class="mk"><small>RESTRICTED BALANCES</small><b>'+money(trap.trapped)+'</b><span>delayed + blocked</span></div>'+
+    '<div class="mk"><small>VALUE AT RISK</small><b style="color:var(--red)">'+money(devalLoss)+'</b><span>at '+state.levers.deval+'% devaluation</span></div>';
+
+  /* hedging */
+  $("hedgeChecks").innerHTML=
+    '<div class="mk"><small>FUEL HEDGE</small><b>'+state.fuelHedge+'%</b><span>band '+pol.fuelLow+'%–'+pol.fuelHigh+'% · '+(state.fuelHedge>=pol.fuelLow&&state.fuelHedge<=pol.fuelHigh?"within policy":"outside band")+'</span></div>'+
+    '<div class="mk"><small>FX VALUE-AT-RISK</small><b>'+money(fx.totalVar)+'</b><span>95%, one year · cover '+pct(fx.cover)+'</span></div>'+
+    '<div class="mk"><small>CURRENCIES UNDER MINIMUM</small><b>'+fx.below.length+' of '+state.data.fx.length+'</b><span>minimum '+pol.fxMin+'% hedged each</span></div>'+
+    '<div class="mk"><small>FIXED / SWAPPED DEBT</small><b>'+state.fixedShare+'%</b><span>policy ≥ '+pol.fixedMin+'% of '+money(TOTAL_DEBT)+'</span></div>';
+  var prices=[60,75,90,105,120,135];
+  lineChart($("fuelChart"),[
+    {data:prices.map(function(){return FUEL_VOLUME*FUEL_BUDGET/1000;}),color:"#8aa3bd",dash:"5 5",width:2},
+    {data:prices.map(function(p){return FUEL_VOLUME*p/1000;}),color:"#c0272d",width:2.5,dots:true},
+    {data:prices.map(function(p){return FUEL_VOLUME*(fuel.ratio*FUEL_HEDGE_PRICE+(1-fuel.ratio)*p)/1000;}),color:"#128a4c",width:3,dots:true}
+  ],{xLabels:prices.map(function(p){return "$"+p;}),yFmt:function(v){return "$"+v.toFixed(1)+"bn";},label:"Jet fuel annual cost hedged vs unhedged"});
+  $("fuelNote").textContent="At $"+FUEL_MARKET+"/bbl the blended hedged price is $"+fuel.blended.toFixed(1)+"/bbl, "+money(Math.abs(fuel.vsBudget))+
+    " a year "+(fuel.vsBudget>=0?"above":"below")+" the $"+FUEL_BUDGET+" budget. Each +$10/bbl adds "+money(fuel.per10)+" after hedging.";
+  var floating=TOTAL_DEBT*(1-state.fixedShare/100);
+  barRows($("interestBox"),[50,100,200].map(function(bp){
+    return {label:"+"+bp+"bp on floating debt",sub:money(floating)+" floating of "+money(TOTAL_DEBT),
+      value:floating*bp/10000,display:money(floating*bp/10000)+" / yr",cls:bp===100?"amber":"red"};
+  }));
+  $("interestNote").textContent=state.fixedShare<pol.fixedMin?
+    "Swapping about "+money((pol.fixedMin-state.fixedShare)/100*TOTAL_DEBT)+" of floating debt reaches the "+pol.fixedMin+"% policy and cuts the +100bp cost to "+money(TOTAL_DEBT*(1-pol.fixedMin/100)*0.01)+" a year.":
+    "Fixed share is inside policy; a +100bp move costs "+money(floating*0.01)+" a year.";
+  barRows($("varBars"),fx.rows.slice().sort(function(a,b){return b.varr-a.varr;}).map(function(r){
+    return {label:r.f.currency,sub:"exposure "+money(Math.abs(r.f.exposure))+" · "+r.f.hedgedPct+"% hedged"+(r.below?" · below minimum":""),
+      value:r.varr,display:money(r.varr),cls:r.below?"amber":"green"};
+  }));
+
+  /* payments */
+  $("paySummary").innerHTML=
+    '<div class="mk"><small>BLENDED COST NOW</small><b>'+pct(pay.blendedNow,2)+'</b><span>'+money(ANNUAL_SALES*pay.blendedNow/100)+' a year</span></div>'+
+    '<div class="mk"><small>TARGET MIX COST</small><b style="color:var(--green)">'+pct(pay.blendedT,2)+'</b><span>'+money(ANNUAL_SALES*pay.blendedT/100)+' a year</span></div>'+
+    '<div class="mk"><small>ANNUAL SAVING</small><b style="color:var(--green)">'+money(pay.saving)+'</b><span>at $14.5bn sales</span></div>'+
+    '<div class="mk"><small>CASH RELEASED</small><b>'+money(Math.max(0,pay.cashReleased))+'</b><span>'+pay.daysNow.toFixed(1)+' → '+pay.daysT.toFixed(1)+' settlement days</span></div>';
+  var payBars=[];
+  pay.rows.forEach(function(r){
+    payBars.push({label:r.p.method,sub:"current · "+r.p.shareNow+"% share",value:r.costNow,display:money(r.costNow),cls:"amber"});
+    payBars.push({label:"",sub:"target · "+r.p.shareTarget+"% share",value:r.costTarget,display:money(r.costTarget),cls:"green"});
+  });
+  barRows($("payCostBars"),payBars);
+  barRows($("settleBars"),pay.rows.slice().sort(function(a,b){return b.inTransit-a.inTransit;}).map(function(r){
+    return {label:r.p.method,sub:r.p.settleDays+" days · "+r.p.shareNow+"% share",value:r.inTransit,display:money(r.inTransit),cls:r.p.settleDays>=7?"red":r.p.settleDays>=3?"amber":""};
+  }));
+  var settleReceipts=sum.closing.map(function(c,i){
+    var imp=impactAt(state.levers,i);
+    var prev=i===0?{receipts:0,hold:0,deval:0}:impactAt(state.levers,i-1);
+    return RECEIPTS[i]-((imp.receipts-prev.receipts)+(imp.hold-prev.hold)+(imp.deval-prev.deval));
+  });
+  lineChart($("settleWeekChart"),[{bars:true,data:settleReceipts,color:"#0b63c4"}],
+    {xLabels:weekLabels(),xEvery:1,yFmt:moneyAxis,yMin:0,label:"Settlement receipts by week"});
+  $("settleWeekNote").textContent=state.levers.holdback>0?
+    "Acquirers are holding back "+state.levers.holdback+"% of card receipts in this scenario; the held cash releases after week 8, which is why receipts recover late in the quarter.":
+    "No acquirer holdback in this scenario. Try the Card acquirer holdback preset to see receipts dip and then release.";
+
+  /* compliance */
+  $("compGlance").innerHTML=
+    '<div class="mk"><small>OPEN OBLIGATIONS</small><b>'+comp.open.length+'</b><span>of '+state.data.obligations.length+' tracked</span></div>'+
+    '<div class="mk"><small>OVERDUE</small><b style="color:'+(comp.overdue.length?"var(--red)":"var(--green)")+'">'+comp.overdue.length+'</b><span>policy: zero</span></div>'+
+    '<div class="mk"><small>DUE ≤ 30 DAYS</small><b>'+comp.due30.length+'</b><span>'+comp.atRisk.length+' at risk (&lt;60% ready)</span></div>'+
+    '<div class="mk"><small>MAR READINESS</small><b>'+fmt(comp.mar)+'%</b><span>'+(comp.mar<35?"Foundational":comp.mar<=70?"Developing":"Advanced")+' · target &gt;'+pol.marTarget+'%</span></div>';
+  barRows($("readinessBars"),comp.open.slice().sort(function(a,b){return a.dueDays-b.dueDays;}).map(function(o){
+    return {label:o.name,sub:o.dueDays<0?Math.abs(o.dueDays)+" days overdue":"due in "+o.dueDays+" days",
+      value:o.readinessPct,display:o.readinessPct+"%",
+      cls:o.dueDays<0?"red":(o.dueDays<=30&&o.readinessPct<60)?"amber":"green"};
+  }));
+  var areas={};
+  state.data.capabilities.forEach(function(c){
+    if(!areas[c.area])areas[c.area]={total:0,live:0};
+    areas[c.area].total+=c.weight; if(c.live)areas[c.area].live+=c.weight;
+  });
+  barRows($("marBars"),Object.keys(areas).map(function(a){
+    var s=areas[a].total?areas[a].live/areas[a].total*100:0;
+    return {label:a,value:Math.max(s,1),display:fmt(s)+"%",cls:s>70?"green":s>=35?"amber":"red"};
+  }));
+  $("marNote").textContent="Overall ticket-to-order readiness is "+fmt(comp.mar)+"% ("+(comp.mar<35?"Foundational":comp.mar<=70?"Developing":"Advanced")+
+    "). Finance and servicing capabilities carry the most weight still to land.";
+
+  /* policy headroom */
+  lineChart($("headroomChart"),[{bars:true,data:sum.closing.map(function(c){return c-minCash;}),
+    colorFn:function(v){return v<0?"#c0272d":"#128a4c";}}],
+    {xLabels:weekLabels(),xEvery:1,yFmt:function(v){return (v<0?"−$":"$")+fmt(Math.abs(v))+"m";},zeroLine:true,label:"Headroom over the minimum by week"});
+
+  /* derived cells in editable tables */
+  document.querySelectorAll("[data-derived]").forEach(function(cell){
+    var kind=cell.getAttribute("data-derived"),i=+cell.getAttribute("data-index");
+    if(kind==="balance-usd")cell.textContent=fmt(trap.rows[i].usd);
+    if(kind==="fx-var")cell.textContent=fmt(fx.rows[i].varr);
+    if(kind==="fx-flag")cell.innerHTML=fx.rows[i].below?'<span class="chip watch">Below minimum</span>':'<span class="chip ok">Within policy</span>';
+    if(kind==="pay-now")cell.textContent=fmt(pay.rows[i].costNow);
+    if(kind==="pay-target")cell.textContent=fmt(pay.rows[i].costTarget);
+    if(kind==="ob-flag"){
+      var o=state.data.obligations[i];
+      cell.innerHTML=o.status==="Live"?'<span class="chip ok">Live</span>':
+        o.dueDays<0?'<span class="chip breach">Overdue</span>':
+        (o.dueDays<=30&&o.readinessPct<60)?'<span class="chip watch">At risk</span>':'<span class="chip info">On track</span>';
+    }
+  });
+}
+
+/* ================= render: editable tables ================= */
+function numInput(kind,i,field,val,step){
+  return '<input type="number" data-kind="'+kind+'" data-index="'+i+'" data-field="'+field+'" value="'+val+'" step="'+(step||1)+'" aria-label="'+field+'">';
+}
+function renderBalances(){
+  $("balancesBody").innerHTML=state.data.balances.map(function(b,i){
+    var opts=["Free","Delayed","Blocked"].map(function(s){
+      return '<option'+(b.status===s?" selected":"")+'>'+s+'</option>';}).join("");
+    return '<tr><td data-label="Country"><b>'+esc(b.country)+'</b></td><td data-label="Currency">'+esc(b.currency)+'</td>'+
+      '<td class="num" data-label="Local balance">'+numInput("balances",i,"localBalance",b.localBalance)+'</td>'+
+      '<td class="num" data-label="FX rate">'+numInput("balances",i,"fxRate",b.fxRate,"0.001")+'</td>'+
+      '<td class="num" data-label="USD m" data-derived="balance-usd" data-index="'+i+'"></td>'+
+      '<td data-label="Status"><select data-kind="balances" data-index="'+i+'" data-field="status" aria-label="status">'+opts+'</select></td>'+
+      '<td class="num" data-label="Days pending">'+numInput("balances",i,"daysPending",b.daysPending)+'</td></tr>';
+  }).join("");
+}
+function renderFx(){
+  $("fxBody").innerHTML=state.data.fx.map(function(f,i){
+    return '<tr><td data-label="Currency"><b>'+esc(f.currency)+'</b></td>'+
+      '<td class="num" data-label="Exposure $m">'+numInput("fx",i,"exposure",f.exposure)+'</td>'+
+      '<td class="num" data-label="Hedged %">'+numInput("fx",i,"hedgedPct",f.hedgedPct)+'</td>'+
+      '<td class="num" data-label="Volatility %">'+numInput("fx",i,"volatilityPct",f.volatilityPct,"0.1")+'</td>'+
+      '<td class="num" data-label="VaR $m" data-derived="fx-var" data-index="'+i+'"></td>'+
+      '<td data-label="vs policy" data-derived="fx-flag" data-index="'+i+'"></td></tr>';
+  }).join("");
+}
+function renderPayments(){
+  $("payBody").innerHTML=state.data.payments.map(function(p,i){
+    return '<tr><td data-label="Method"><b>'+esc(p.method)+'</b></td>'+
+      '<td class="num" data-label="Share now %">'+numInput("payments",i,"shareNow",p.shareNow,"0.5")+'</td>'+
+      '<td class="num" data-label="Share target %">'+numInput("payments",i,"shareTarget",p.shareTarget,"0.5")+'</td>'+
+      '<td class="num" data-label="Cost bp">'+numInput("payments",i,"costBp",p.costBp)+'</td>'+
+      '<td class="num" data-label="Settle days">'+numInput("payments",i,"settleDays",p.settleDays)+'</td>'+
+      '<td class="num" data-label="Cost now $m/yr" data-derived="pay-now" data-index="'+i+'"></td>'+
+      '<td class="num" data-label="Cost target $m/yr" data-derived="pay-target" data-index="'+i+'"></td></tr>';
+  }).join("");
+}
+function renderObligations(){
+  var filter=$("obligationFilter").value;
+  var html="";
+  state.data.obligations.forEach(function(o,i){
+    var show=filter==="all"||(filter==="open"&&o.status!=="Live")||(filter==="live"&&o.status==="Live")||
+      (filter==="overdue"&&o.status!=="Live"&&o.dueDays<0)||
+      (filter==="atrisk"&&o.status!=="Live"&&o.dueDays>=0&&o.dueDays<=30&&o.readinessPct<60);
+    if(!show)return;
+    var opts=["Open","Live"].map(function(s){return '<option'+(o.status===s?" selected":"")+'>'+s+'</option>';}).join("");
+    html+='<tr><td data-label="Obligation"><b>'+esc(o.name)+'</b></td><td data-label="Owner">'+esc(o.owner)+'</td><td data-label="Area">'+esc(o.area)+'</td>'+
+      '<td class="num" data-label="Due in days">'+numInput("obligations",i,"dueDays",o.dueDays)+'</td>'+
+      '<td class="num" data-label="Readiness %">'+numInput("obligations",i,"readinessPct",o.readinessPct)+'</td>'+
+      '<td data-label="Status"><select data-kind="obligations" data-index="'+i+'" data-field="status" aria-label="status">'+opts+'</select></td>'+
+      '<td data-label="Flag" data-derived="ob-flag" data-index="'+i+'"></td></tr>';
+  });
+  $("obligationsBody").innerHTML=html||'<tr><td colspan="7">No obligations match this filter.</td></tr>';
+}
+function renderCapabilities(){
+  $("capabilityBody").innerHTML=state.data.capabilities.map(function(c,i){
+    return '<tr><td data-label="Capability"><b>'+esc(c.name)+'</b></td><td data-label="Area">'+esc(c.area)+'</td>'+
+      '<td class="num" data-label="Weight">'+c.weight+'</td>'+
+      '<td data-label="Status"><button type="button" class="toggle-live'+(c.live?" live":"")+'" data-cap="'+i+'">'+(c.live?"Live":"Planned")+'</button></td></tr>';
+  }).join("");
+}
+function renderDrivers(){
+  var receipts=[["BSP agents (passenger)",95,"Yes","No"],["Card acquirers (direct sales)",110,"Yes","Yes"],
+    ["CASS cargo",28,"Yes","No"],["ICH interline & other",22,"No","No"],["Ancillary & direct debit",24,"Yes","No"]];
+  $("receiptDrivers").innerHTML=receipts.map(function(r){
+    return '<tr><td data-label="Receipt line"><b>'+r[0]+'</b></td><td class="num" data-label="USD m / wk">'+r[1]+'</td><td data-label="Shock">'+r[2]+'</td><td data-label="Card">'+r[3]+'</td></tr>';
+  }).join("");
+  var payments=[["Jet fuel",72,"Yes"],["Crew & staff",48,"No"],["Airports & navigation",38,"No"],
+    ["Maintenance & spares",32,"No"],["Aircraft leases",36,"No"],["Distribution & GDS",18,"No"],["Other operating costs",27,"No"]];
+  $("paymentDrivers").innerHTML=payments.map(function(r){
+    return '<tr><td data-label="Payment line"><b>'+r[0]+'</b></td><td class="num" data-label="USD m / wk">'+r[1]+'</td><td data-label="Fuel">'+r[2]+'</td></tr>';
+  }).join("");
+  $("oneOffBody").innerHTML=ONE_OFFS.map(function(v,i){
+    if(!v)return "";
+    return '<tr><td data-label="Week">W'+(i+1)+'</td><td data-label="Event">'+esc(ONE_OFF_LABELS[i+1]||"One-off item")+'</td>'+
+      '<td class="num" data-label="USD m">'+(v>0?"+":"−")+fmt(Math.abs(v))+'</td></tr>';
+  }).join("");
+}
+function renderTables(){renderBalances();renderFx();renderPayments();renderObligations();renderCapabilities();renderDrivers();}
+
+/* ================= controls ================= */
+function syncControls(){
+  $("scenarioSelect").value=state.scenario;
+  $("sReceipts").value=state.levers.receipts; $("vReceipts").textContent=state.levers.receipts+"%";
+  $("sFuel").value=state.levers.fuel; $("vFuel").textContent=(state.levers.fuel>0?"+":"")+state.levers.fuel+"%";
+  $("sHoldback").value=state.levers.holdback; $("vHoldback").textContent=state.levers.holdback+"%";
+  $("sDeval").value=state.levers.deval; $("vDeval").textContent=state.levers.deval+"%";
+  $("devalSlider2").value=state.levers.deval; $("devalVal2").textContent=state.levers.deval+"%";
+  $("sMinCash").value=state.levers.minCash; $("vMinCash").textContent=money(state.levers.minCash);
+  $("polMinCash").value=state.levers.minCash;
+  $("fuelHedgeSlider").value=state.fuelHedge; $("fuelHedgeVal").textContent=state.fuelHedge+"%";
+  $("fixedSlider").value=state.fixedShare; $("fixedVal").textContent=state.fixedShare+"%";
+}
+function applyPreset(key){
+  state.scenario=key;
+  if(PRESETS[key]){
+    state.levers.receipts=PRESETS[key].receipts;
+    state.levers.fuel=PRESETS[key].fuel;
+    state.levers.holdback=PRESETS[key].holdback;
+    state.levers.deval=PRESETS[key].deval;
+  }
+  syncControls();renderDynamic();
+}
+function leverChanged(){
+  state.scenario="custom";
+  syncControls();renderDynamic();
+}
+$("scenarioSelect").addEventListener("change",function(){applyPreset(this.value);});
+$("sReceipts").addEventListener("input",function(){state.levers.receipts=+this.value;leverChanged();});
+$("sFuel").addEventListener("input",function(){state.levers.fuel=+this.value;leverChanged();});
+$("sHoldback").addEventListener("input",function(){state.levers.holdback=+this.value;leverChanged();});
+$("sDeval").addEventListener("input",function(){state.levers.deval=+this.value;leverChanged();});
+$("devalSlider2").addEventListener("input",function(){state.levers.deval=+this.value;leverChanged();});
+$("sMinCash").addEventListener("input",function(){state.levers.minCash=+this.value;syncControls();renderDynamic();});
+$("fuelHedgeSlider").addEventListener("input",function(){state.fuelHedge=+this.value;syncControls();renderDynamic();});
+$("fixedSlider").addEventListener("input",function(){state.fixedShare=+this.value;syncControls();renderDynamic();});
+$("presetRow").addEventListener("click",function(e){
+  var b=e.target.closest("[data-preset]"); if(b)applyPreset(b.getAttribute("data-preset"));
+});
+$("obligationFilter").addEventListener("change",function(){renderObligations();renderDynamic();});
+
+var policyMap={polDays:"daysTarget",polTrapped:"trappedMax",polFuelLow:"fuelLow",polFuelHigh:"fuelHigh",
+  polFxMin:"fxMin",polFixed:"fixedMin",polPayMax:"payMax",polMar:"marTarget"};
+Object.keys(policyMap).forEach(function(id){
+  $(id).addEventListener("input",function(){
+    var v=parseFloat(this.value); if(!isNaN(v)){state.policy[policyMap[id]]=v;renderDynamic();}
+  });
+});
+$("polMinCash").addEventListener("input",function(){
+  var v=parseFloat(this.value); if(!isNaN(v)){state.levers.minCash=v;syncControls();renderDynamic();}
+});
+
+/* editable tables (delegated) */
+document.addEventListener("input",function(e){
+  var el=e.target;
+  if(!el.getAttribute||!el.getAttribute("data-kind"))return;
+  var kind=el.getAttribute("data-kind"),i=+el.getAttribute("data-index"),field=el.getAttribute("data-field");
+  var row=state.data[kind]&&state.data[kind][i]; if(!row)return;
+  if(el.type==="number"){var v=parseFloat(el.value); if(isNaN(v))return; row[field]=v;}
+  else row[field]=el.value;
+  renderDynamic();
+});
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-cap]"):null;
+  if(!b)return;
+  var c=state.data.capabilities[+b.getAttribute("data-cap")];
+  c.live=!c.live; renderCapabilities(); renderDynamic();
+});
+
+/* tabs */
+function showTab(name,scroll){
+  document.querySelectorAll("#tabNav button").forEach(function(b){
+    b.classList.toggle("active",b.getAttribute("data-tab")===name);
+  });
+  document.querySelectorAll(".panel").forEach(function(p){
+    p.classList.toggle("active",p.id==="panel-"+name);
+  });
+  try{history.replaceState(null,"","#tab-"+name);}catch(err){}
+  if(scroll)$("dashboard").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("tabNav").addEventListener("click",function(e){
+  var b=e.target.closest("[data-tab]"); if(b)showTab(b.getAttribute("data-tab"),false);
+});
+$("workActions").addEventListener("click",function(){
+  showTab("overview",true);
+  setTimeout(function(){$("alertsCard").scrollIntoView({behavior:"smooth",block:"center"});},350);
+});
+$("actionsPill").addEventListener("click",function(){
+  showTab("overview",true);
+  setTimeout(function(){$("alertsCard").scrollIntoView({behavior:"smooth",block:"center"});},350);
+});
+$("exploreBtn").addEventListener("click",function(){showTab("liquidity",true);});
+
+/* ================= CSV & scenario files ================= */
+var DATASETS={
+  balances:{label:"Cash balances",fields:["country","currency","localBalance","fxRate","status","daysPending"]},
+  fx:{label:"FX exposures",fields:["currency","exposure","hedgedPct","volatilityPct"]},
+  payments:{label:"Payment mix",fields:["method","shareNow","shareTarget","costBp","settleDays"]},
+  obligations:{label:"Compliance obligations",fields:["name","owner","area","dueDays","readinessPct","status"]}
+};
+function download(name,text,type){
+  var blob=new Blob([text],{type:type||"text/plain"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+function csvCell(v){
+  var s=String(v);
+  return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+$("csvTemplate").addEventListener("click",function(){
+  var key=$("datasetSelect").value,ds=DATASETS[key];
+  var lines=[ds.fields.join(",")].concat(state.data[key].map(function(row){
+    return ds.fields.map(function(f){return csvCell(row[f]);}).join(",");
+  }));
+  download(key+"-template.csv",lines.join("\n"),"text/csv");
+  toast(ds.label+" template downloaded — fill it in and import it back.");
+});
+$("csvImportBtn").addEventListener("click",function(){$("csvFile").click();});
+function parseCSV(text){
+  var rows=[],row=[],cell="",inQ=false;
+  for(var i=0;i<text.length;i++){
+    var ch=text[i];
+    if(inQ){
+      if(ch==='"'){if(text[i+1]==='"'){cell+='"';i++;}else inQ=false;}
+      else cell+=ch;
+    }else if(ch==='"')inQ=true;
+    else if(ch===","){row.push(cell);cell="";}
+    else if(ch==="\n"||ch==="\r"){
+      if(ch==="\r"&&text[i+1]==="\n")i++;
+      row.push(cell);cell="";rows.push(row);row=[];
+    }else cell+=ch;
+  }
+  if(cell!==""||row.length){row.push(cell);rows.push(row);}
+  return rows.filter(function(r){return r.some(function(c){return c.trim()!=="";});});
+}
+$("csvFile").addEventListener("change",function(){
+  var file=this.files&&this.files[0]; if(!file)return;
+  var key=$("datasetSelect").value,ds=DATASETS[key];
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var rows=parseCSV(String(reader.result));
+      if(rows.length<2)throw new Error("no data rows");
+      var header=rows[0].map(function(h){return h.trim();});
+      var numeric={localBalance:1,fxRate:1,daysPending:1,exposure:1,hedgedPct:1,volatilityPct:1,
+        shareNow:1,shareTarget:1,costBp:1,settleDays:1,dueDays:1,readinessPct:1};
+      var imported=rows.slice(1).map(function(r){
+        var obj={};
+        ds.fields.forEach(function(f){
+          var idx=header.indexOf(f);
+          var raw=idx>=0?String(r[idx]).trim():"";
+          obj[f]=numeric[f]?(parseFloat(raw)||0):raw;
+        });
+        return obj;
+      }).filter(function(o){return ds.fields.some(function(f){return o[f]!==""&&o[f]!==0;});});
+      if(!imported.length)throw new Error("no usable rows");
+      state.data[key]=imported;
+      renderTables();renderDynamic();
+      toast("Imported "+imported.length+" "+ds.label.toLowerCase()+" rows — every tab recalculated.");
+    }catch(err){
+      toast("Could not import that CSV. Check it matches the "+ds.label+" template headers.");
+    }
+  };
+  reader.readAsText(file);
+  this.value="";
+});
+$("saveScenario").addEventListener("click",function(){
+  var payload={scenario:state.scenario,levers:state.levers,policy:state.policy,
+    fuelHedge:state.fuelHedge,fixedShare:state.fixedShare,data:state.data,asOf:"2026-12-04"};
+  download("treasury-scenario.json",JSON.stringify(payload,null,2),"application/json");
+  toast("Scenario saved as treasury-scenario.json.");
+});
+$("resetSample").addEventListener("click",function(){
+  state={scenario:"base",levers:{receipts:0,fuel:0,holdback:0,deval:0,minCash:1500},
+    policy:{daysTarget:60,trappedMax:10,fuelLow:40,fuelHigh:70,fxMin:50,fixedMin:60,payMax:1.10,marTarget:70},
+    fuelHedge:45,fixedShare:58,data:defaultData()};
+  ["polDays","polTrapped","polFuelLow","polFuelHigh","polFxMin","polFixed","polPayMax","polMar"].forEach(function(id){
+    $(id).value=state.policy[policyMap[id]];
+  });
+  $("obligationFilter").value="all";
+  syncControls();renderTables();renderDynamic();
+  toast("Sample data restored.");
+});
+
+/* ================= init ================= */
+renderTables();
+syncControls();
+renderDynamic();
+(function(){
+  var m=/tab-(overview|liquidity|trapped|hedging|payments|compliance|policy|data)/.exec(location.hash||"");
+  if(m)showTab(m[1],false);
+})();
+</script>
+</body>
+</html>
